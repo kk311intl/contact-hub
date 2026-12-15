@@ -19,6 +19,11 @@ function writePreference(key, value) {
 const storedLanguage = readPreference("contact-language");
 const currentLanguage = storedLanguage && Object.hasOwn(translations, storedLanguage) ? storedLanguage : detectBrowserLanguage();
 const colorScheme = matchMedia("(prefers-color-scheme: dark)");
+// The photo URL comes from a data attribute: the page CSP does not allow inline style attributes.
+const paperLayer = document.querySelector(".wallpaper[data-photo]");
+paperLayer?.style.setProperty("--paper", `url("${paperLayer.dataset.photo}")`);
+const lessTransparency = matchMedia("(prefers-reduced-transparency: reduce)");
+let glassFrame = 0;
 const storedTheme = readPreference("contact-theme");
 let currentTheme = ["light", "dark"].includes(storedTheme) ? storedTheme : "auto";
 applyTheme(currentTheme);
@@ -55,6 +60,19 @@ const visitors = document.querySelector("[data-visitors]");
 visitors?.addEventListener("toggle", () => { if (!visitors.open) visitors.dataset.suppressHover = ""; });
 visitors?.addEventListener("mouseleave", () => { delete visitors.dataset.suppressHover; });
 
+// Liquid glass: glass.js (WebGL) adds refraction; without it the CSS frosted glass stays.
+const GLASS = ".site-card, .status, .contact-icon-button:not(.disabled), .theme-toggle, .preferences label";
+function paintGlass() {
+  if (document.body?.dataset.glass !== "liquid") return;
+  const engine = globalThis.LiquidGlassGL;
+  if (!engine?.ok()) return;
+  cancelAnimationFrame(glassFrame);
+  glassFrame = requestAnimationFrame(() => engine.sync("contact", lessTransparency.matches ? [] : [...document.querySelectorAll(GLASS)].filter((node) => node.offsetWidth)));
+}
+paintGlass();
+lessTransparency.addEventListener?.("change", paintGlass);
+document.fonts?.ready.then(paintGlass);
+
 document.querySelector("[data-avatar]")?.addEventListener("error", (event) => {
   event.currentTarget.hidden = true;
 });
@@ -76,6 +94,8 @@ function applyTheme(theme, persist = false) {
   if (persist) writePreference("contact-theme", selected);
   const isDark = selected === "dark" || (selected === "auto" && colorScheme.matches);
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.setAttribute("aria-checked", String(isDark)));
+  // The veil over the wallpaper follows the theme, so the glass texture is rebuilt.
+  paintGlass();
 }
 
 function applyLanguage(language, persist = false) {
@@ -96,7 +116,7 @@ function applyLanguage(language, persist = false) {
   const websitesTitle = document.querySelector("[data-websites-title]");
   if (websitesTitle) websitesTitle.textContent = ui.websites;
   document.querySelector("[data-contact-icons]")?.setAttribute("aria-label", ui.contact);
-  document.querySelectorAll(".preferences label:first-child > span").forEach((node) => { node.textContent = ui.language; });
+  document.querySelectorAll(".preferences label:first-child > span:not(.lg-lens)").forEach((node) => { node.textContent = ui.language; });
   document.querySelectorAll("[data-theme-toggle]").forEach((node) => { node.setAttribute("aria-label", ui.theme); });
   const skip = document.querySelector(".skip-link");
   if (skip) skip.textContent = ui.skip;

@@ -25,13 +25,16 @@ a { color:inherit }
 .skip-link:focus { top:16px }
 .topbar { display:flex; justify-content:flex-end; width:min(100% - 40px,1080px); margin:0 auto; padding-top:22px }
 .preferences { display:flex; gap:8px }
-.preferences label { position:relative }
-.preferences label>span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
-.language-control svg { position:absolute; top:50%; left:11px; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; color:var(--muted); transform:translateY(-50%); pointer-events:none }
-.language-icon { position:absolute; top:50%; left:11px; width:16px; height:16px; color:var(--muted); transform:translateY(-50%); pointer-events:none }
-.preferences select { appearance:none; min-height:36px; padding:0 28px 0 34px; border:1px solid var(--border); border-radius:999px; background:var(--control) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center; font-size:.8125rem; font-weight:600; cursor:pointer }
+/* 語言：只顯示地球圖標的圓形按鈕；原生 <select> 透明鋪滿整顆按鈕，點擊、鍵盤與螢幕閱讀器都照舊。 */
+.preferences label { position:relative; display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--border); border-radius:50%; background:var(--control); color:var(--text); cursor:pointer; transition:background-color .2s ease }
+.preferences label:hover { background:var(--surface-hover) }
+.preferences label:has(select:focus-visible) { outline:2px solid var(--text); outline-offset:2px }
+.preferences label>span:not(.lg-lens) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
+.language-control svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; pointer-events:none }
+.language-icon { width:18px; height:18px; pointer-events:none }
+.preferences select { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:50%; opacity:0; appearance:none; font-size:16px; cursor:pointer }
 .preferences select option { background:#fff; color:#111 }
-.theme-toggle { display:flex; align-items:center; gap:6px; min-height:36px; padding:0 9px; border:1px solid var(--border); border-radius:999px; background:var(--control); color:var(--muted); cursor:pointer }.theme-toggle>span:not(.theme-track) { width:14px; font-size:.8rem; line-height:1 }.theme-track { position:relative; width:30px; height:18px; border-radius:99px; background:var(--border-strong) }.theme-track i { position:absolute; top:3px; left:3px; width:12px; height:12px; border-radius:50%; background:var(--text); transition:transform .2s ease }.theme-toggle[aria-checked="true"] .theme-track i { transform:translateX(12px) }.theme-toggle[aria-checked="false"] .sun,.theme-toggle[aria-checked="true"] .moon { color:var(--text) }
+.theme-toggle { display:flex; align-items:center; gap:6px; min-height:36px; padding:0 9px; border:1px solid var(--border); border-radius:999px; background:var(--control); color:var(--muted); cursor:pointer }.theme-toggle>span:not(.theme-track,.lg-lens) { width:14px; font-size:.8rem; line-height:1 }.theme-track { position:relative; width:30px; height:18px; border-radius:99px; background:var(--border-strong) }.theme-track i { position:absolute; top:3px; left:3px; width:12px; height:12px; border-radius:50%; background:var(--text); transition:transform .2s ease }.theme-toggle[aria-checked="true"] .theme-track i { transform:translateX(12px) }.theme-toggle[aria-checked="false"] .sun,.theme-toggle[aria-checked="true"] .moon { color:var(--text) }
 .theme-toggle .sun,.theme-toggle .moon { display:grid; place-items:center }
 .contact-shell { width:min(100% - 40px,600px); margin:clamp(52px,8vh,86px) auto 100px }
 .identity { text-align:center }
@@ -126,7 +129,7 @@ fieldset { min-width:0; margin:0; padding:20px 0 0; border:0; border-top:1px sol
   .topbar { width:min(100% - 28px,1080px); padding-top:14px }.contact-shell { width:min(100% - 28px,600px); margin-top:54px }.links-hub { margin-top:46px }footer { width:min(100% - 28px,1080px) }
   .admin-shell { display:block }.admin-sidebar { position:sticky; z-index:10; height:auto; padding:12px 14px; border-right:0; border-bottom:1px solid var(--border); backdrop-filter:blur(18px) }.admin-brand,.sidebar-footer { display:none }.admin-nav { display:flex; gap:4px; margin:0; overflow-x:auto }.admin-nav button { flex:0 0 auto; text-align:center }.admin-main { padding:34px 16px 70px }.admin-header { align-items:center; margin-bottom:34px }.admin-header h1 { font-size:1.7rem }.mobile-logout { display:block }.locale-grid,.link-fields,.footer-link-card .link-fields { grid-template-columns:1fr }.link-fields .wide { grid-column:auto }.form-card,.link-editor-card { padding:18px }
 }
-@media (max-width:420px) { .topbar>.preferences { width:100%; justify-content:space-between }.preferences select { max-width:128px }.contact-shell { margin-bottom:70px }.bio { font-size:1rem } .admin-header { gap:10px }.save-button { min-width:98px; padding:0 12px }.section-heading-actions { align-items:stretch; flex-direction:column } }
+@media (max-width:420px) { .topbar>.preferences { width:100%; justify-content:space-between }.contact-shell { margin-bottom:70px }.bio { font-size:1rem } .admin-header { gap:10px }.save-button { min-width:98px; padding:0 12px }.section-heading-actions { align-items:stretch; flex-direction:column } }
 @media (prefers-reduced-motion:reduce) { :not(.redirect-notice, .redirect-notice *),:not(.redirect-notice, .redirect-notice *)::before,:not(.redirect-notice, .redirect-notice *)::after { scroll-behavior:auto!important; animation:none!important; transition:none!important } }
 
 
@@ -140,3 +143,57 @@ fieldset { min-width:0; margin:0; padding:20px 0 0; border:0; border-top:1px sol
 .backup-card h3,.password-card h3,.footer-settings .section-heading h3 { font-size:1rem; line-height:1.4; letter-spacing:0 }
 .contact-icon-button .hub-icon--brand { width:28px; height:28px }.contact-icon-button .hub-icon[data-icon="discord"] { width:30px; height:30px }.contact-icon-button .hub-icon[data-icon="email"] { width:32px; height:32px }
 @media (max-width:420px) { .admin-page .link-add-actions { width:100% }.admin-page .link-add-actions .add-link-button { min-height:44px; padding:8px 6px; font-size:.8125rem } }
+
+/* 背景壁紙：預設漸層或上傳照片（--paper）。不加薄紗，直接壓在壁紙上的字改用跟隨深淺色的八方向 1px 描邊（--text-edge）。 */
+:root { --paper-dusk:linear-gradient(165deg,#241a4b 0%,#7b3f8f 45%,#e07a6b 78%,#f6b26b 100%); --paper-ocean:linear-gradient(170deg,#06224a 0%,#0b5394 45%,#1aa3c4 80%,#7fdbe8 100%); --paper-forest:linear-gradient(170deg,#0b2117 0%,#174d33 45%,#3c8a57 80%,#9fd18b 100%); --paper-sunset:linear-gradient(170deg,#3a1c4a 0%,#c2456b 40%,#f47c48 72%,#ffd07a 100%); --text-edge:rgba(255,255,255,.85) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --text-edge:rgba(0,0,0,.62) } }
+:root[data-theme="dark"] { --text-edge:rgba(0,0,0,.62) }
+[data-paper="dusk"] { --paper:var(--paper-dusk) }[data-paper="ocean"] { --paper:var(--paper-ocean) }[data-paper="forest"] { --paper:var(--paper-forest) }[data-paper="sunset"] { --paper:var(--paper-sunset) }
+.wallpaper { position:fixed; inset:0; z-index:-1; pointer-events:none; background-color:var(--bg); background-image:var(--paper,none); background-size:cover; background-position:center }
+.public-page:not([data-wallpaper="none"]) { background:transparent }
+.public-page:not([data-wallpaper="none"]) .bio,.public-page:not([data-wallpaper="none"]) footer { color:var(--text) }
+.public-page:not([data-wallpaper="none"]) :is(.identity h1,.bio,.links-hub h2,footer) { text-shadow:1px 0 var(--text-edge),-1px 0 var(--text-edge),0 1px var(--text-edge),0 -1px var(--text-edge),.7px .7px var(--text-edge),-.7px .7px var(--text-edge),.7px -.7px var(--text-edge),-.7px -.7px var(--text-edge) }
+.public-page:not([data-wallpaper="none"]) footer { border-top-color:var(--border-strong) }
+
+/* 玻璃效果：「磨砂」只用 CSS 的 backdrop-filter；「液態」另由 glass.js 以 WebGL 畫折射，不支援時留在磨砂。 */
+.public-page:not([data-glass="off"]) { --glass-fill:color-mix(in srgb,var(--surface) 46%,transparent); --glass-hover:color-mix(in srgb,var(--surface) 64%,transparent); --glass-blur:blur(18px) saturate(170%); --glass-rim:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.1) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .public-page:not([data-glass="off"]) { --glass-fill:color-mix(in srgb,var(--surface) 36%,transparent); --glass-hover:color-mix(in srgb,var(--surface) 52%,transparent); --glass-rim:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05) } }
+:root[data-theme="dark"] .public-page:not([data-glass="off"]) { --glass-fill:color-mix(in srgb,var(--surface) 36%,transparent); --glass-hover:color-mix(in srgb,var(--surface) 52%,transparent); --glass-rim:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05) }
+.public-page:not([data-glass="off"]) :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.preferences label) { background-color:var(--glass-fill); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:var(--glass-rim) }
+.public-page:not([data-glass="off"]) .site-card:hover,.public-page:not([data-glass="off"]) .contact-icon-button:not(.disabled):hover { background-color:var(--glass-hover); box-shadow:var(--glass-rim),var(--shadow) }
+.public-page:not([data-glass="off"]) .site-card.disabled { background-color:color-mix(in srgb,var(--surface) 24%,transparent); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:none }
+.public-page:not([data-glass="off"]) .link-icon { background:color-mix(in srgb,var(--control) 70%,transparent) }
+@media (prefers-reduced-transparency:reduce) { .public-page:not([data-glass="off"]) :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.preferences label,.site-card.disabled) { background-color:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none } }
+
+/* 液態玻璃：薄底色、1px 邊線、上緣高光與柔和陰影。
+   模糊：引擎的磨砂＝backdrop-filter × --lg-gl-frost。CSS 用 12px，讓沒有 WebGL2、偏好減少動態效果的訪客仍有可讀的磨砂；
+   倍率用 .08÷12，有 WebGL 時實際磨砂只有約 0.08px，邊緣折射清楚可見。 */
+.public-page[data-glass="liquid"] { --glass-fill:rgba(255,255,255,.22); --glass-hover:rgba(255,255,255,.32); --glass-blur:blur(12px) saturate(150%) brightness(1.22); --lg-rim-line:rgba(255,255,255,.6); --lg-hi:rgba(255,255,255,.75); --lg-drop:0 8px 28px rgba(0,0,0,.08); --glass-text-shadow:none }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .public-page[data-glass="liquid"] { --glass-fill:rgba(24,24,28,.22); --glass-hover:rgba(24,24,28,.32); --glass-blur:blur(12px) saturate(150%) brightness(.7); --lg-rim-line:rgba(255,255,255,.13); --lg-hi:rgba(255,255,255,.16); --lg-drop:0 10px 36px rgba(0,0,0,.38); --glass-text-shadow:0 1px 2px rgba(0,0,0,.38) } }
+:root[data-theme="dark"] .public-page[data-glass="liquid"] { --glass-fill:rgba(24,24,28,.22); --glass-hover:rgba(24,24,28,.32); --glass-blur:blur(12px) saturate(150%) brightness(.7); --lg-rim-line:rgba(255,255,255,.13); --lg-hi:rgba(255,255,255,.16); --lg-drop:0 10px 36px rgba(0,0,0,.38); --glass-text-shadow:0 1px 2px rgba(0,0,0,.38) }
+.public-page[data-glass="liquid"] { --glass-rim:inset 0 0 0 1px var(--lg-rim-line),inset 0 1px 0 var(--lg-hi),var(--lg-drop) }
+.public-page[data-glass="liquid"] :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.preferences label) { border-color:transparent; text-shadow:var(--glass-text-shadow) }
+.public-page[data-glass="liquid"] .site-card:hover,.public-page[data-glass="liquid"] .contact-icon-button:not(.disabled):hover { box-shadow:var(--glass-rim) }
+/* 停用的卡片：同一種玻璃，只是不帶陰影、內容變淡（樣式見 .site-card.disabled）。 */
+.public-page[data-glass="liquid"] .site-card.disabled { background-color:var(--glass-fill); border-color:transparent; -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:inset 0 0 0 1px var(--lg-rim-line),inset 0 1px 0 var(--lg-hi) }
+/* 語言按鈕：<select> 放不進畫布，玻璃畫在外層 label（外層包一層玻璃）。 */
+/* 按壓回饋：按鈕按下縮到 .96，寬卡片縮 .98 免得變形太多。 */
+.public-page:not([data-glass="off"]) :is(.contact-icon-button:not(.disabled),.theme-toggle,.preferences label) { transition:transform .15s cubic-bezier(.3,.7,.4,1),background-color .2s ease,box-shadow .2s ease }
+.public-page:not([data-glass="off"]) :is(.contact-icon-button:not(.disabled),.theme-toggle):active,.public-page:not([data-glass="off"]) .preferences label:active { transform:scale(.96) }
+.public-page:not([data-glass="off"]) .site-card:not(.disabled):active { transform:scale(.98) }
+@media (prefers-reduced-motion:reduce) { .public-page:not([data-glass="off"]) :is(.contact-icon-button,.theme-toggle,.preferences label,.site-card):active { transform:none } }
+/* glass.js 的畫布：第一幀畫好後元件才標上 data-lg，這時才關掉元件原本的 backdrop-filter。 */
+.public-page { --lg-gl-rim:.6; --lg-gl-shine:.5; --lg-gl-disp:.18; --lg-gl-shade:.12; --lg-gl-frost:.08; --lg-gl-bezel:28; --lg-gl-depth:1.45 }
+.public-page[data-glass="liquid"] { --lg-gl-frost:.00667 }
+.lg-lens { display:none }
+[data-lg]>.lg-lens { display:block; position:absolute!important; inset:auto; z-index:-2!important; margin:0!important; padding:0!important; border:0!important; overflow:hidden; pointer-events:none; transform:none!important }
+.lg-lens>canvas { display:block; width:100%; height:100% }
+[data-lg]:has(>.lg-lens) { -webkit-backdrop-filter:none!important; backdrop-filter:none!important; isolation:isolate }
+[data-lg~=static]:has(>.lg-lens) { position:relative }
+.lg-stage { display:block; position:fixed; left:0; top:0; z-index:-1; margin:0; border:0; pointer-events:none }
+[data-lg~=flow] { -webkit-backdrop-filter:none!important; backdrop-filter:none!important }
+
+/* 後台：外觀設定的壁紙預覽 */
+.wallpaper-editor { display:flex; align-items:center; gap:18px; padding-bottom:22px; border-bottom:1px solid var(--border) }.wallpaper-editor>div:last-child { display:grid; gap:10px; flex:1; min-width:0 }.wallpaper-editor small { color:var(--muted); font-size:.78rem }
+.paper-swatch { flex:0 0 auto; width:150px; aspect-ratio:16/10; border:1px solid var(--border); border-radius:14px; background-color:var(--bg); background-image:var(--paper,none); background-size:cover; background-position:center }.paper-swatch[data-paper="none"] { border-style:dashed }
+@media (max-width:720px) { .wallpaper-editor { flex-direction:column; align-items:stretch }.paper-swatch { width:100% } }

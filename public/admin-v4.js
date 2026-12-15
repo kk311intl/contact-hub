@@ -16,6 +16,9 @@ const avatarFile = document.querySelector("[data-avatar-file]");
 const avatarInput = form.elements.avatar;
 const avatarPreview = document.querySelector("[data-avatar-preview]");
 let uploadedAvatar = config.avatar.startsWith("data:") ? config.avatar : "";
+const wallpaperFile = document.querySelector("[data-wallpaper-file]");
+const wallpaperPreview = document.querySelector("[data-wallpaper-preview]");
+let wallpaperPhoto = config.appearance?.photo || "";
 const draftKey = 'contact-hub-draft-v1';
 const draftOwner = crypto.randomUUID();
 let draftTimer, pendingDraft = null, pendingDraftRaw = null, draftWarning = false, draftDiscarded = false;
@@ -30,11 +33,15 @@ settingsFile.addEventListener('change', importSettings);
 document.querySelector('[data-draft-restore]').addEventListener('click', restoreDraft);
 document.querySelectorAll('[data-draft-discard]').forEach(button => button.addEventListener('click', discardDraft));
 form.addEventListener("input", (event) => { if (!event.target.closest("[data-password-panel]")) markDirty(); });
-form.addEventListener("change", (event) => { if (!event.target.closest("[data-password-panel]") && event.target !== avatarFile) markDirty(); });
+form.addEventListener("change", (event) => { if (!event.target.closest("[data-password-panel]") && event.target !== avatarFile && event.target !== wallpaperFile) markDirty(); });
 saveButton.addEventListener("click", save);
 document.querySelector("[data-avatar-upload]").addEventListener("click", () => avatarFile.click());
 document.querySelector("[data-avatar-remove]").addEventListener("click", removeAvatar);
 avatarFile.addEventListener("change", uploadAvatar);
+document.querySelector("[data-wallpaper-upload]").addEventListener("click", () => wallpaperFile.click());
+wallpaperFile.addEventListener("change", uploadWallpaper);
+form.elements.wallpaper.addEventListener("change", updateWallpaperPreview);
+updateWallpaperPreview();
 avatarInput.addEventListener("input", () => { uploadedAvatar = ""; updateAvatarPreview(avatarInput.value.trim()); });
 document.querySelector("[data-password-save]").addEventListener("click", changePassword);
 document.querySelector("[data-add-link]").addEventListener("click", () => addLink());
@@ -200,6 +207,8 @@ function collect() {
     config.status[lang] = String(data.get(`status.${lang}`) || "").trim();
     config.bio[lang] = String(data.get(`bio.${lang}`) || "").trim();
   }
+  const wallpaper = String(data.get("wallpaper") || "none");
+  config.appearance = { wallpaper, photo: wallpaper === "photo" ? wallpaperPhoto : "", glass: String(data.get("glass") || "off") };
   config.links.forEach((link) => { link.label = link.label.trim(); link.value = link.value.trim(); link.url = link.type === "email" && link.value ? `mailto:${link.value}` : link.url.trim(); });
   return config;
 }
@@ -255,6 +264,56 @@ async function resizeImage(file) {
     if (blob && blob.size <= 256 * 1024) return await blobToDataUrl(blob);
   }
   throw new Error(ui.imageTooLarge);
+}
+
+// The upload is kept for 7 days; Save makes the selected photo permanent.
+async function uploadWallpaper() {
+  const file = wallpaperFile.files?.[0];
+  if (!file) return;
+  try {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error(ui.imageType);
+    const blob = await resizeWallpaper(file);
+    let response, result;
+    try {
+      response = await fetch("/api/admin/wallpaper", { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+      result = await response.json();
+    } catch { throw new Error(ui.wallpaperFailed); }
+    if (!response.ok || typeof result?.id !== "string") throw new Error(typeof result?.error === "string" ? result.error : ui.wallpaperFailed);
+    wallpaperPhoto = result.id;
+    updateWallpaperPreview();
+    form.elements.wallpaper.value = "photo";
+    updateWallpaperPreview();
+    markDirty();
+    showToast(ui.wallpaperUploaded);
+  } catch (error) { showToast(error.message || ui.wallpaperFailed, true); }
+  finally { wallpaperFile.value = ""; }
+}
+
+async function resizeWallpaper(file) {
+  const image = new Image();
+  const source = await blobToDataUrl(file);
+  await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(new Error(ui.imageUnreadable)); image.src = source; });
+  for (const [edge, quality] of [[2560, .82], [2048, .8], [1600, .78], [1280, .74]]) {
+    const scale = Math.min(1, edge / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error(ui.imageFailed);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+    if (blob?.type === "image/jpeg" && blob.size <= 1024 * 1024) return blob;
+  }
+  throw new Error(ui.wallpaperTooLarge);
+}
+
+function updateWallpaperPreview() {
+  const select = form.elements.wallpaper;
+  select.querySelector('option[value="photo"]').disabled = !wallpaperPhoto;
+  if (select.value === "photo" && !wallpaperPhoto) select.value = "none";
+  wallpaperPreview.dataset.paper = select.value;
+  if (select.value === "photo") wallpaperPreview.style.setProperty("--paper", `url("/wallpaper/${wallpaperPhoto}")`);
+  else wallpaperPreview.style.removeProperty("--paper");
 }
 
 function blobToDataUrl(blob) {
@@ -336,6 +395,12 @@ function fillEditor(next) {
   for (const key of ['siteTitle', 'canonicalUrl', 'autoRedirectSeconds']) form.elements[key].value = config.settings[key];
   form.elements.autoRedirectEnabled.checked = config.settings.autoRedirectEnabled;
   for (const field of ['bio', 'status']) for (const lang of ['zh-TW', 'en', 'ja']) form.elements[`${field}.${lang}`].value = config[field][lang];
+  const appearance = config.appearance || { wallpaper: "none", photo: "", glass: "off" };
+  if (appearance.photo) wallpaperPhoto = appearance.photo;
+  updateWallpaperPreview();
+  form.elements.wallpaper.value = appearance.wallpaper;
+  form.elements.glass.value = appearance.glass;
+  updateWallpaperPreview();
   updateAvatarPreview(/^(https?:\/\/|data:image\/(?:png|jpeg|webp);base64,)/i.test(config.avatar) ? config.avatar : '');
   renderLinks(); renderFooterLinks(); markDirty(); showSection('profile');
 }

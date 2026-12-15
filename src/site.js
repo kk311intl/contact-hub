@@ -1,11 +1,11 @@
-import { CONFIG_KEY, DEFAULT_CONFIG, MAX_BODY_BYTES, adminLanguage, detectLanguage, normalizeConfig, publicConfig, validateConfig } from "./config.js";
+import { CONFIG_KEY, DEFAULT_CONFIG, MAX_BODY_BYTES, MAX_WALLPAPER_BYTES, WALLPAPER_TYPES, adminLanguage, detectLanguage, normalizeConfig, publicConfig, validateConfig, wallpaperKey } from "./config.js";
 import { AUTH_KEY, adminSessionValid, clearSessionCookie, createPasswordRecord, createSession, credentialsValid, loadAuth, sameOrigin, sessionCookie } from "./auth.js";
 import { renderAdmin, renderForbidden, renderHome, renderLogin, renderNotFound } from "./render.js";
 import { uiFor } from "./i18n.js";
 import { newVisitorCookie, visitorCookieValid, visitorIpHash } from "./visitors.js";
 
 const securityHeaders = {
-  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' https: data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -13,11 +13,14 @@ const securityHeaders = {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const lang = adminLanguage(env.ADMIN_LANGUAGE);
     const message = uiFor(lang).api;
     try {
+      const wallpaper = /^\/wallpaper\/([0-9a-f]{24})$/.exec(url.pathname);
+      if (wallpaper) return await serveWallpaper(request, env, ctx, wallpaper[1], lang);
+      if (url.pathname === "/api/admin/wallpaper") return await handleWallpaperUpload(request, env, lang);
       if (url.pathname === "/api/profile") return request.method === "GET" ? json(publicConfig(await loadConfig(env)), 200, { "Cache-Control": "no-store" }) : methodNotAllowed("GET", lang);
       if (url.pathname === "/api/admin/config") return await handleAdminApi(request, env, url, lang);
       if (url.pathname === "/api/admin/backup") return await handleBackup(request, env, lang);
@@ -80,8 +83,61 @@ async function handleAdminApi(request, env, url, lang) {
   const config = normalizeConfig(candidate);
   const normalizedErrors = validateConfig(config, lang);
   if (normalizedErrors.length) return json({ error: message.validationFailed, details: normalizedErrors }, 400);
+  const previousPhoto = (await loadConfig(env)).appearance.photo;
+  const photo = config.appearance.photo;
+  if (photo && photo !== previousPhoto) {
+    // Uploads stay temporary until a save selects them; keep the chosen one without expiry.
+    const pending = await env.PROFILE_KV.getWithMetadata(wallpaperKey(photo), "arrayBuffer");
+    if (!pending?.value) return json({ error: message.wallpaperMissing }, 400);
+    await env.PROFILE_KV.put(wallpaperKey(photo), pending.value, { metadata: pending.metadata });
+  }
   await env.PROFILE_KV.put(CONFIG_KEY, JSON.stringify(config));
+  if (previousPhoto && previousPhoto !== photo) {
+    try { await env.PROFILE_KV.delete(wallpaperKey(previousPhoto)); }
+    catch { console.error("Old wallpaper cleanup failed"); }
+  }
   return json(config, 200, { "Cache-Control": "no-store" });
+}
+
+// Raw image body (the browser already resized it); stored for 7 days until a save selects it.
+async function handleWallpaperUpload(request, env, lang) {
+  const message = uiFor(lang).api;
+  if (!(await adminSessionValid(request, env))) return json({ error: message.unauthorized }, 401);
+  if (request.method !== "POST") return methodNotAllowed("POST", lang);
+  if (!sameOrigin(request)) return json({ error: message.invalidOrigin }, 403);
+  const type = (request.headers.get("Content-Type") || "").toLowerCase().split(";")[0].trim();
+  if (!WALLPAPER_TYPES.includes(type)) return json({ error: message.imageRequired }, 415);
+  const bytes = await readBytes(request, MAX_WALLPAPER_BYTES);
+  if (bytes === null) return json({ error: message.bodyTooLarge }, 413);
+  if (!imageMatches(bytes, type)) return json({ error: message.invalidImage }, 400);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const id = [...digest.slice(0, 12)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  // Re-uploading the photo already in use must not give it an expiry.
+  if ((await loadConfig(env)).appearance.photo !== id) {
+    await env.PROFILE_KV.put(wallpaperKey(id), bytes, { expirationTtl: 7 * 24 * 60 * 60, metadata: { type } });
+  }
+  return json({ id }, 200, { "Cache-Control": "no-store" });
+}
+
+// Ids are content hashes, so a response never changes and can be cached for a year.
+async function serveWallpaper(request, env, ctx, id, lang) {
+  if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD", lang);
+  const cache = typeof caches === "undefined" ? null : caches.default;
+  const cacheKey = new Request(new URL(request.url).origin + "/wallpaper/" + id);
+  const cached = await cache?.match(cacheKey);
+  if (cached) return request.method === "HEAD" ? new Response(null, cached) : cached;
+  const stored = await env.PROFILE_KV.getWithMetadata(wallpaperKey(id), "arrayBuffer");
+  if (!stored?.value) return new Response(uiFor(lang).api.notFound, { status: 404, headers: { ...securityHeaders, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  const type = WALLPAPER_TYPES.includes(stored.metadata?.type) ? stored.metadata.type : "image/jpeg";
+  const response = new Response(stored.value, { headers: { ...securityHeaders, "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } });
+  if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
+  return request.method === "HEAD" ? new Response(null, response) : response;
+}
+
+export function imageMatches(bytes, type) {
+  if (type === "image/jpeg") return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const text = (start, end) => String.fromCharCode(...bytes.slice(start, end));
+  return type === "image/webp" && bytes.length > 12 && text(0, 4) === "RIFF" && text(8, 12) === "WEBP";
 }
 
 async function loadConfig(env) {
@@ -188,6 +244,27 @@ export async function readBody(request, limit) {
       text += decoder.decode(value, { stream: true });
     }
   } finally { reader.releaseLock(); }
+}
+// Binary counterpart of readBody with the same streaming limit.
+export async function readBytes(request, limit) {
+  if (Number(request.headers.get("Content-Length")) > limit) return null;
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) { await reader.cancel().catch(() => {}); return null; }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return bytes;
 }
 function methodNotAllowed(allow, lang) { return json({ error: lang === "zh-TW" ? "不支援此請求方法" : lang === "ja" ? "この操作は許可されていません" : "Method not allowed" }, 405, { Allow: allow }); }
 function redirect(location, headers = {}) { return new Response(null, { status: 303, headers: { Location: location, ...securityHeaders, ...headers } }); }

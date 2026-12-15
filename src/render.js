@@ -1,6 +1,6 @@
 import { iconSvg } from "../public/icons.js";
 import { uiFor } from "./i18n.js";
-import { publicConfig } from "./config.js";
+import { GLASS_STYLES, WALLPAPERS, normalizeConfig, publicConfig } from "./config.js";
 
 export function renderHome(config, lang, origin, visitorCount = null, legacyPublicUi = false) {
   config = publicConfig(config);
@@ -13,6 +13,8 @@ export function renderHome(config, lang, origin, visitorCount = null, legacyPubl
   const description = config.bio[lang] || config.bio.en;
   const footerLinks = config.settings.footerLinks.filter((link) => link.label.trim() && link.url.trim()).slice(0, 1);
   const currentYear = new Date().getUTCFullYear();
+  const { wallpaper, photo, glass } = normalizeConfig(config).appearance;
+  const paper = wallpaper === "none" ? "" : `<div class="wallpaper" aria-hidden="true" data-paper="${wallpaper}"${wallpaper === "photo" ? ` data-photo="/wallpaper/${escapeAttr(photo)}"` : ""}></div>`;
   return documentShell({
     lang,
     title: config.settings.siteTitle || `${config.name} — ${ui.contact}`,
@@ -20,7 +22,9 @@ export function renderHome(config, lang, origin, visitorCount = null, legacyPubl
     canonical,
     favicon: config.avatar,
     bodyClass: "public-page",
-    body: `
+    bodyAttrs: ` data-wallpaper="${wallpaper}" data-glass="${glass}"`,
+    preload: wallpaper === "photo" ? `/wallpaper/${photo}` : "",
+    body: `${paper}
       <a class="skip-link" href="#main">${ui.skip}</a>
       <header class="topbar" aria-label="${legacyPublicUi ? "Site preferences" : ui.preferences}">${preferenceControls(lang, legacyPublicUi)}</header>
       <main id="main" class="contact-shell">
@@ -40,7 +44,7 @@ export function renderHome(config, lang, origin, visitorCount = null, legacyPubl
       <div class="toast" role="status" aria-live="polite" data-toast></div>
       ${bootstrap(config, lang)}
       <button type="button" class="redirect-notice" data-redirect-notice aria-live="polite" hidden><span class="redirect-message" data-redirect-message></span><svg class="redirect-border" aria-hidden="true" focusable="false"><rect x="1" y="1" rx="23" pathLength="100"/></svg></button>
-      <script type="module" src="/app-v3.js"></script>
+      ${glass === "liquid" ? `<script src="/glass.js"></script>` : ""}<script type="module" src="/app-v3.js"></script>
       <script type="module" src="/inapp-redirect.js"></script>`
   });
 }
@@ -70,6 +74,7 @@ export function renderAdmin(config, lang = "en") {
             <button class="active" data-section-button="profile">${ui.profile}</button>
             <button data-section-button="bio">${ui.bio}</button>
             <button data-section-button="links">${ui.links}</button>
+            <button data-section-button="appearance">${ui.appearance}</button>
             <button data-section-button="settings">${ui.settings}</button>
           </nav>
           <div class="sidebar-footer"><a class="view-site" href="/" target="_blank" rel="noopener noreferrer">${ui.viewSite} <span aria-hidden="true">↗</span></a><form action="/admin/logout" method="post"><button type="submit">${ui.logout}</button></form></div>
@@ -86,6 +91,7 @@ export function renderAdmin(config, lang = "en") {
             </div></section>
             <section class="editor-section" data-section="bio"><div class="section-heading"><h2>${ui.bio}</h2><p>${ui.bioHelp}</p></div><div class="form-card locale-stack">${localeFields("bio", config.bio, 1000, true)}</div></section>
             <section class="editor-section" data-section="links"><div class="section-heading section-heading-actions"><div><h2>${ui.links}</h2><p>${ui.linksHelp}</p><details class="help-details"><summary>${ui.visibilityHelpTitle}</summary><p>${ui.visibilityHelp}</p></details></div><div class="link-add-actions"><button type="button" class="add-link-button" data-add-link>${ui.addWebsite}</button><button type="button" class="add-link-button" data-add-contact>${ui.addContact}</button><button type="button" class="add-link-button" data-add-email>${ui.addEmail}</button></div></div><div class="links-editor" data-links-editor></div></section>
+            ${appearanceSection(config, ui)}
             <section class="editor-section" data-section="settings"><div class="section-heading"><h2>${ui.settings}</h2><p>${ui.settingsHelp}</p></div><div class="form-card">${field("siteTitle", ui.siteTitle, config.settings.siteTitle, "text", 120, ui.siteTitleHint)}${field("canonicalUrl", ui.canonical, config.settings.canonicalUrl, "url", 2048, ui.canonicalHint)}<label class="switch"><input type="checkbox" name="autoRedirectEnabled"${config.settings.autoRedirectEnabled ? " checked" : ""}><span aria-hidden="true"></span><b>${ui.autoRedirect}</b></label><label class="field"><span>${ui.autoRedirectDelay}</span><input type="number" name="autoRedirectSeconds" min="1" max="10" step="1" value="${config.settings.autoRedirectSeconds}"><small>${ui.autoRedirectSummary}</small></label><details class="help-details"><summary>${ui.autoRedirectHelpTitle}</summary><p>${ui.autoRedirectHelp}</p><p data-redirect-apps>${ui.autoRedirectApps}</p></details></div><div class="footer-settings"><div class="section-heading"><h3>${ui.footerLink}</h3><p>${ui.footerHelp}</p></div><div class="footer-links-editor" data-footer-links-editor></div></div></section></form><section class="editor-section" data-section="settings"><div class="form-card backup-card"><h3>${ui.backup}</h3><p>${ui.backupHelp}</p><div class="backup-actions"><a href="/api/admin/backup" download>${ui.exportSettings}</a><button type="button" data-settings-import>${ui.importSettings}</button></div><input type="file" accept=".json,application/json" data-settings-file hidden><p>${ui.draftHelp}</p></div><div class="form-card password-card" data-password-panel><div><h3>${ui.changePassword}</h3><p>${ui.passwordHelp}</p></div>${passwordField("currentPassword", ui.currentPassword, "current-password")}${passwordField("newPassword", ui.newPassword, "new-password")}${passwordField("confirmPassword", ui.confirmPassword, "new-password")}<button class="password-button" type="button" data-password-save>${ui.updatePassword}</button></div></section>
         </main>
       </div>
@@ -119,8 +125,8 @@ export function renderLogin(config, error = "", lang = "en") {
   });
 }
 
-function documentShell({ lang, title, description, canonical, favicon = "", bodyClass, body }) {
-  return `<!doctype html><html lang="${lang === "zh-TW" ? "zh-Hant" : lang}" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeAttr(description)}"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050505">${canonical ? `<link rel="canonical" href="${escapeAttr(canonical)}"><meta property="og:url" content="${escapeAttr(canonical)}">` : ""}<meta property="og:type" content="profile"><meta property="og:title" content="${escapeAttr(title)}"><meta property="og:description" content="${escapeAttr(description)}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${escapeAttr(title)}"><meta name="twitter:description" content="${escapeAttr(description)}"><link rel="icon" href="${escapeAttr(favicon || "/favicon.svg")}"><link rel="stylesheet" href="/styles-v6.css"></head><body class="${bodyClass}">${body}</body></html>`;
+function documentShell({ lang, title, description, canonical, favicon = "", bodyClass, bodyAttrs = "", preload = "", body }) {
+  return `<!doctype html><html lang="${lang === "zh-TW" ? "zh-Hant" : lang}" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeAttr(description)}"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050505">${canonical ? `<link rel="canonical" href="${escapeAttr(canonical)}"><meta property="og:url" content="${escapeAttr(canonical)}">` : ""}<meta property="og:type" content="profile"><meta property="og:title" content="${escapeAttr(title)}"><meta property="og:description" content="${escapeAttr(description)}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${escapeAttr(title)}"><meta name="twitter:description" content="${escapeAttr(description)}"><link rel="icon" href="${escapeAttr(favicon || "/favicon.svg")}"><link rel="stylesheet" href="/styles-v6.css">${preload ? `<link rel="preload" as="image" href="${escapeAttr(preload)}" fetchpriority="high">` : ""}</head><body class="${bodyClass}"${bodyAttrs}>${body}</body></html>`;
 }
 
 function preferenceControls(lang, legacy = false) {
@@ -146,6 +152,17 @@ function renderContactIcon(link, pending) {
   if (!link.url) return `<button type="button" class="contact-icon-button" data-copy="${escapeAttr(link.value)}" aria-label="${escapeAttr(label)}" data-tooltip="${escapeAttr(link.label)}" data-link-id="${escapeAttr(link.id)}">${content}</button>`;
   const external = !link.url.toLowerCase().startsWith("mailto:");
   return `<a class="contact-icon-button" href="${escapeAttr(link.url)}" aria-label="${escapeAttr(label)}" data-tooltip="${escapeAttr(link.label)}"${external ? ` target="_blank" rel="noopener noreferrer"` : ""} data-link-id="${escapeAttr(link.id)}">${content}</a>`;
+}
+
+function appearanceSection(config, ui) {
+  const { wallpaper, photo, glass } = normalizeConfig(config).appearance;
+  const option = (value, label, selected, disabled = false) => `<option value="${value}"${selected ? " selected" : ""}${disabled ? " disabled" : ""}>${escapeHtml(label)}</option>`;
+  const papers = WALLPAPERS.map((key) => option(key, ui.wallpapers[key], key === wallpaper, key === "photo" && !photo)).join("");
+  const styles = GLASS_STYLES.map((key) => option(key, ui.glassStyles[key], key === glass)).join("");
+  return `<section class="editor-section" data-section="appearance"><div class="section-heading"><h2>${ui.appearance}</h2><p>${ui.appearanceHelp}</p></div><div class="form-card">
+              <div class="wallpaper-editor"><div class="paper-swatch" data-paper="${wallpaper}" data-wallpaper-preview${photo ? ` data-photo="/wallpaper/${escapeAttr(photo)}"` : ""} aria-hidden="true"></div><div><label class="field"><span>${ui.wallpaper}</span><select name="wallpaper">${papers}</select></label><div class="avatar-actions"><button type="button" data-wallpaper-upload>${ui.uploadWallpaper}</button></div><small>${ui.wallpaperHelp}</small><input type="file" accept="image/jpeg,image/png,image/webp" data-wallpaper-file hidden></div></div>
+              <label class="field"><span>${ui.glass}</span><select name="glass">${styles}</select><small>${ui.glassHelp}</small></label>
+            </div></section>`;
 }
 
 function field(name, label, value, type, maxlength, hint = "") {

@@ -2,6 +2,12 @@ export const CONFIG_KEY = "profile_config";
 export const MAX_BODY_BYTES = 384 * 1024;
 export const LANGUAGES = ["zh-TW", "en", "ja"];
 export function adminLanguage(value) { return LANGUAGES.includes(value) ? value : "en"; }
+export const WALLPAPERS = ["none", "dusk", "ocean", "forest", "sunset", "photo"];
+export const GLASS_STYLES = ["off", "frost", "liquid"];
+export const MAX_WALLPAPER_BYTES = 1024 * 1024;
+export const WALLPAPER_TYPES = ["image/jpeg", "image/webp"];
+export const wallpaperKey = (id) => `wallpaper:${id}`;
+const PHOTO_ID = /^[0-9a-f]{24}$/;
 
 export const DEFAULT_CONFIG = Object.freeze({
   name: "Your Name",
@@ -29,6 +35,11 @@ export const DEFAULT_CONFIG = Object.freeze({
     footerLinks: [
       { id: "footer", label: "", url: "", order: 1 }
     ]
+  },
+  appearance: {
+    wallpaper: "none",
+    photo: "",
+    glass: "off"
   }
 });
 
@@ -63,7 +74,18 @@ export function normalizeConfig(input) {
       siteTitle: typeof input.settings?.siteTitle === "string" ? input.settings.siteTitle : fallback.settings.siteTitle,
       canonicalUrl: typeof input.settings?.canonicalUrl === "string" ? input.settings.canonicalUrl : "",
       footerLinks: normalizeFooterLinks(input.settings?.footerLinks, fallback.settings.footerLinks)
-    }
+    },
+    appearance: normalizeAppearance(input.appearance, fallback.appearance)
+  };
+}
+
+// Unknown values keep the plain look; a photo id is kept only while the photo wallpaper is selected.
+function normalizeAppearance(input, fallback) {
+  const wallpaper = WALLPAPERS.includes(input?.wallpaper) ? input.wallpaper : fallback.wallpaper;
+  return {
+    wallpaper,
+    photo: wallpaper === "photo" && typeof input?.photo === "string" ? input.photo : "",
+    glass: GLASS_STYLES.includes(input?.glass) ? input.glass : fallback.glass
   };
 }
 
@@ -171,8 +193,27 @@ export function validateConfig(config, language = "en", draft = false) {
       ids.add(link?.id);
     });
   }
+  // Older saved settings and backups have no appearance block; they keep the plain look.
+  const appearance = config?.appearance;
+  if (appearance !== undefined) {
+    const a = APPEARANCE_ERRORS[adminLanguage(language)];
+    if (!appearance || typeof appearance !== "object" || Array.isArray(appearance)) errors.push(a.appearance);
+    else {
+      if (!WALLPAPERS.includes(appearance.wallpaper)) errors.push(a.wallpaper);
+      if (!GLASS_STYLES.includes(appearance.glass)) errors.push(a.glass);
+      const photo = appearance.photo ?? "";
+      if (typeof photo !== "string" || (photo && !PHOTO_ID.test(photo))) errors.push(a.photo);
+      else if (!draft && appearance.wallpaper === "photo" && !photo) errors.push(a.photoMissing);
+    }
+  }
   return errors;
 }
+
+const APPEARANCE_ERRORS = {
+  "zh-TW": { appearance: "外觀設定格式無效", wallpaper: "背景壁紙選項無效", glass: "玻璃效果選項無效", photo: "壁紙照片識別碼無效", photoMissing: "選擇照片壁紙前請先上傳照片" },
+  en: { appearance: "Appearance settings are invalid", wallpaper: "Wallpaper option is invalid", glass: "Glass effect option is invalid", photo: "Wallpaper photo id is invalid", photoMissing: "Upload a photo before choosing the photo wallpaper" },
+  ja: { appearance: "外観の設定が正しくありません", wallpaper: "壁紙の選択肢が正しくありません", glass: "ガラス効果の選択肢が正しくありません", photo: "壁紙写真の ID が正しくありません", photoMissing: "写真の壁紙を選ぶ前に写真をアップロードしてください" }
+};
 
 export function publicConfig(config) {
   return { ...config, links: config.links.filter(link => !link.hidden) };

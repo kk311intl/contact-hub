@@ -29,13 +29,15 @@
 
 App 內自動跳轉可在「網站設定」開啟，預設關閉，倒數 1–10 秒（預設 5 秒）。可辨識 App 時，按順序選第一個已啟用、未隱藏且有同平台 HTTPS 網址的聯絡項目；支援清單見後台。點擊提示可取消，背景頁面暫停倒數，同一分頁工作階段只提示一次。識別及連結行為受 App 版本影響，不保證開啟原生 App 或直接進入對話。微信僅提供帳戶複製。
 
+「外觀」可設定訪客頁的背景壁紙（無、四種漸層或上傳照片）與玻璃效果（關閉、磨砂、液態）。照片在瀏覽器內縮小成 1 MiB 以下的 JPG 後存入 KV；上傳後 7 天內未儲存會自動清除，照片不含在設定備份中。液態玻璃在訪客瀏覽器以 WebGL2 畫出邊緣折射與高光，沒有 WebGL2 或偏好減少動態效果時改為磨砂。
+
 ### 統計與注意事項
 
 登入後可看國家／地區、設備、系統、瀏覽器、App 與來源網域。統計以 UTC 保存 30 天，提供今日／7 天／30 天檢視；每天最多記錄 5,000 次首頁請求（含已辨識機器人），來源網域最多 50 種，其餘合併。分類資料不保留原始 IP、完整 UA 或來源路徑／查詢；分類是推測，訪問次數不是獨立人數。報表僅供登入者查看，手動更新；達上限或寫入異常會提示資料可能不完整。免費額度仍可能耗盡。
 
 每日概況以雙柱狀圖顯示訪問與機器人請求；懸停、點擊或鍵盤選擇可查看數值，30 天可橫向滑動，未有記錄的日期不視為零。
 
-程式以 [GNU GPL v3，僅第 3 版](LICENSE)（`GPL-3.0-only`）授權。Kalam 字體採 [SIL OFL 1.1](public/fonts/Kalam-OFL.txt)；Simple Icons 圖示採 CC0，Bootstrap Icons 採 MIT，來源與聲明見 [public/icons.js](public/icons.js)。商標屬各權利人。
+程式以 [GNU GPL v3，僅第 3 版](LICENSE)（`GPL-3.0-only`）授權。Kalam 字體採 [SIL OFL 1.1](public/fonts/Kalam-OFL.txt)；Simple Icons 圖示採 CC0，Bootstrap Icons 採 MIT，來源與聲明見 [public/icons.js](public/icons.js)。液態玻璃的做法參考 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT）。商標屬各權利人。
 
 ## 日本語
 
@@ -64,13 +66,15 @@ Contact Hub は Cloudflare Workers で動く個人用リンク・連絡先ペー
 
 アプリ内の自動移動はサイト設定で有効にできます。初期設定はオフ、待ち時間は1〜10秒（初期値5秒）です。判別できたアプリ内で、有効・非表示でない連絡先のうち、同じサービスの HTTPS URL を持つ最初の項目を選びます。対応アプリは管理画面に表示します。通知を押すとキャンセルし、バックグラウンドでは待ち時間を止め、同じタブのセッションでは一度だけ表示します。識別やリンクの動作はアプリの版によって変わり、ネイティブアプリや会話画面の起動は保証しません。WeChat はアカウントのコピーのみ対応します。
 
+「外観」で公開ページの壁紙（なし・グラデーション4種・アップロードした写真）とガラス効果（オフ・すりガラス・リキッド）を選べます。写真はブラウザーで 1 MiB 以下の JPG に縮小して KV に保存します。7日以内に保存しないアップロードは削除され、写真は設定バックアップに含まれません。リキッドは訪問者のブラウザーで WebGL2 により縁の屈折と光沢を描き、WebGL2 がない場合や動きを減らす設定ではすりガラスになります。
+
 ### 統計と注意点
 
 ログイン後、国・地域、端末、OS、ブラウザー、アプリ、参照元ドメイン別の統計を確認できます。UTC 基準で30日間保存し、今日・7日間・30日間を選べます。記録は識別されたボットを含め1日5,000件、参照元ドメインは50種類までで、残りはまとめます。分類データに元の IP、完全な UA、参照元のパスやクエリは保存しません。分類は推定で、アクセス回数は訪問者数とは異なります。報告はログインした人だけが閲覧し、手動で更新します。上限や書き込み失敗は警告しますが、無料枠を超える可能性はあります。
 
 日別の概要はアクセスとボットの棒グラフで表示します。カーソル・タップ・キーボードで数値を確認でき、30日表示は横スクロールに対応します。記録のない日はゼロと区別します。
 
-コードは [GNU GPL バージョン3のみ](LICENSE)（`GPL-3.0-only`）です。Kalam は [SIL OFL 1.1](public/fonts/Kalam-OFL.txt)、Simple Icons は CC0、Bootstrap Icons は MIT です。出典と表記は [public/icons.js](public/icons.js) を参照してください。商標は各権利者に帰属します。
+コードは [GNU GPL バージョン3のみ](LICENSE)（`GPL-3.0-only`）です。Kalam は [SIL OFL 1.1](public/fonts/Kalam-OFL.txt)、Simple Icons は CC0、Bootstrap Icons は MIT です。出典と表記は [public/icons.js](public/icons.js) を参照してください。リキッドガラスの手法は [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT）を参考にしています。商標は各権利者に帰属します。
 
 ## English
 
@@ -99,12 +103,14 @@ Edits made while a save is pending are kept and need another save. If browser st
 
 Enable in-app auto-redirect in Site settings (off by default), with a 1–10 second delay (default 5). In a recognized app, it selects the first active, non-hidden contact with an HTTPS URL on that platform. Supported apps are listed in admin. Click the notice to cancel; the countdown pauses in the background and appears once per tab session. Detection and link behavior depend on app versions. Opening a native app or conversation is not guaranteed. WeChat supports account copying only.
 
+The Appearance tab sets the public page wallpaper (none, four gradients, or an uploaded photo) and a glass effect (off, frosted, or liquid). Photos are shrunk in the browser to a JPG under 1 MiB and stored in KV; an upload that is not saved within 7 days is removed, and photos are not part of settings backups. Liquid glass draws edge refraction and highlights with WebGL2 in the visitor’s browser, and falls back to frosted glass without WebGL2 or when reduced motion is preferred.
+
 ### Statistics and notes
 
 After sign-in, view country/region, device, OS, browser, app, and referrer-domain statistics. Data is kept for 30 UTC days, with today/7-day/30-day views. Recording stops after 5,000 homepage requests per day, including recognized bots; up to 50 referrer domains are kept separately and the rest grouped. Category data does not retain raw IPs, full UAs, or referrer paths/queries. Categories are estimates and page views are not unique visitors. Reports require sign-in and refresh manually. Limit and write-failure warnings flag incomplete data; free quotas can still be exhausted.
 
 The daily chart separates visits and bot requests. Hover, tap or focus a date for values; the 30-day view scrolls horizontally. Missing records are distinguished from zero.
 
-Code is licensed under [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). Kalam uses [SIL OFL 1.1](public/fonts/Kalam-OFL.txt); Simple Icons artwork uses CC0 and Bootstrap Icons uses MIT. Sources and notices are in [public/icons.js](public/icons.js). Trademarks belong to their respective owners.
+Code is licensed under [GNU GPL version 3 only](LICENSE) (`GPL-3.0-only`). Kalam uses [SIL OFL 1.1](public/fonts/Kalam-OFL.txt); Simple Icons artwork uses CC0 and Bootstrap Icons uses MIT. Sources and notices are in [public/icons.js](public/icons.js). The liquid glass technique follows [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT). Trademarks belong to their respective owners.
 
 Copyright (c) 2026 Contact Hub contributors.
