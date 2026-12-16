@@ -155,3 +155,20 @@ test('child-span rules and scripts leave the liquid glass canvas (.lg-lens) alon
   assert.doesNotMatch(css, /\.preferences label>span \{|\.theme-toggle>span:not\(\.theme-track\) \{/);
   assert.match(app, /"\.preferences label:first-child > span:not\(\.lg-lens\)"/);
 });
+
+test('the theme follows the system unless the visitor picked the other scheme', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const app = await readFile(new URL('../public/app-v3.js', import.meta.url), 'utf8');
+  // The old key could lock a scheme picked once; it is cleared and a new key is used.
+  assert.match(app, /removePreference\("contact-theme"\);/);
+  assert.match(app, /readPreference\("contact-scheme"\)/);
+  // Toggling back to the system scheme stores nothing, and a system change returns to auto.
+  assert.match(app, /applyTheme\(next === system \? "auto" : next, true\)/);
+  assert.match(app, /colorScheme\.addEventListener\("change", \(\) => applyTheme\("auto", currentTheme !== "auto"\)\)/);
+});
+
+test('tooltips do not inherit the wallpaper text outline', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../public/styles-v6.css', import.meta.url), 'utf8');
+  assert.match(css, /\.footer-visitor-count,\.contact-icon-button::after \{ text-shadow:none \}/);
+});

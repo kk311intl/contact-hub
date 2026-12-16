@@ -56,8 +56,8 @@ h1 { margin:0; font-size:clamp(2.3rem,7vw,4rem); line-height:1.04; letter-spacin
 .link-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:var(--control) }.link-icon svg { width:20px; height:20px }
 .link-copy { min-width:0 }
 .link-copy strong,.link-copy small { display:block; overflow-wrap:anywhere }
-.link-copy strong { font-size:.94rem; font-weight:600 }
-.link-copy small { margin-top:1px; color:var(--muted); font-size:.78rem }
+.link-copy strong { font-size:.9375rem; font-weight:600 }
+.link-copy small { margin-top:1px; color:var(--muted); font-size:.8125rem }
 .arrow { color:var(--muted); transition:transform .2s ease }
 .site-card:hover .arrow { transform:translate(2px,-2px) }
 .contact-icons { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:18px; margin:0 auto 28px }
@@ -154,6 +154,14 @@ fieldset { min-width:0; margin:0; padding:20px 0 0; border:0; border-top:1px sol
 .public-page:not([data-wallpaper="none"]) .bio,.public-page:not([data-wallpaper="none"]) footer { color:var(--text) }
 .public-page:not([data-wallpaper="none"]) :is(.identity h1,.bio,.links-hub h2,footer) { text-shadow:1px 0 var(--text-edge),-1px 0 var(--text-edge),0 1px var(--text-edge),0 -1px var(--text-edge),.7px .7px var(--text-edge),-.7px .7px var(--text-edge),.7px -.7px var(--text-edge),-.7px -.7px var(--text-edge) }
 .public-page:not([data-wallpaper="none"]) footer { border-top-color:var(--border-strong) }
+/* 提示框自帶深淺反轉的底色，不能繼承頁尾描邊或玻璃文字陰影，否則白字配白描邊會糊成一團。 */
+.footer-visitor-count,.contact-icon-button::after { text-shadow:none }
+/* 壁紙上的次要文字：原本的 --muted 在彩色背景上對比不足，拉近主文字；停用項目仍看得出是停用，但不會融進背景。 */
+.public-page:not([data-wallpaper="none"]) { --muted:#3a3a3c }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .public-page:not([data-wallpaper="none"]) { --muted:#d1d1d6 } }
+:root[data-theme="dark"] .public-page:not([data-wallpaper="none"]) { --muted:#d1d1d6 }
+.public-page:not([data-wallpaper="none"]) :is(.site-card.disabled .link-icon,.site-card.disabled .arrow) { opacity:.75 }
+.public-page:not([data-wallpaper="none"]) .contact-icon-button.disabled { opacity:.55; filter:drop-shadow(0 0 1px var(--text-edge)) drop-shadow(0 0 1px var(--text-edge)) }
 
 /* 玻璃效果：「磨砂」只用 CSS 的 backdrop-filter；「液態」另由 glass.js 以 WebGL 畫折射，不支援時留在磨砂。 */
 .public-page:not([data-glass="off"]) { --glass-fill:color-mix(in srgb,var(--surface) 46%,transparent); --glass-hover:color-mix(in srgb,var(--surface) 64%,transparent); --glass-blur:blur(18px) saturate(170%); --glass-rim:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.1) }

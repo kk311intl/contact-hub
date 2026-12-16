@@ -16,6 +16,9 @@ function readPreference(key) {
 function writePreference(key, value) {
   try { localStorage.setItem(key, value); } catch { /* Preferences still apply to this page. */ }
 }
+function removePreference(key) {
+  try { localStorage.removeItem(key); } catch { /* Nothing stored. */ }
+}
 const storedLanguage = readPreference("contact-language");
 const currentLanguage = storedLanguage && Object.hasOwn(translations, storedLanguage) ? storedLanguage : detectBrowserLanguage();
 const colorScheme = matchMedia("(prefers-color-scheme: dark)");
@@ -24,15 +27,21 @@ const paperLayer = document.querySelector(".wallpaper[data-photo]");
 paperLayer?.style.setProperty("--paper", `url("${paperLayer.dataset.photo}")`);
 const lessTransparency = matchMedia("(prefers-reduced-transparency: reduce)");
 let glassFrame = 0;
-const storedTheme = readPreference("contact-theme");
+// "contact-theme" could hold a scheme picked once and never left; it is dropped so everyone starts on "auto".
+removePreference("contact-theme");
+const storedTheme = readPreference("contact-scheme");
 let currentTheme = ["light", "dark"].includes(storedTheme) ? storedTheme : "auto";
 applyTheme(currentTheme);
 
+// Picking the system's own scheme returns to "auto", and a system change clears any manual choice,
+// so the page never stays stuck on a scheme picked long ago.
 document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.addEventListener("click", () => {
-  const effective = currentTheme === "auto" ? (colorScheme.matches ? "dark" : "light") : currentTheme;
-  applyTheme(effective === "dark" ? "light" : "dark", true);
+  const system = colorScheme.matches ? "dark" : "light";
+  const effective = currentTheme === "auto" ? system : currentTheme;
+  const next = effective === "dark" ? "light" : "dark";
+  applyTheme(next === system ? "auto" : next, true);
 }));
-colorScheme.addEventListener("change", () => { if (currentTheme === "auto") applyTheme("auto"); });
+colorScheme.addEventListener("change", () => applyTheme("auto", currentTheme !== "auto"));
 document.querySelectorAll("[data-language]").forEach((select) => {
   select.value = currentLanguage;
   select.addEventListener("change", () => applyLanguage(select.value, true));
@@ -91,7 +100,7 @@ function applyTheme(theme, persist = false) {
   const selected = ["auto", "light", "dark"].includes(theme) ? theme : "auto";
   currentTheme = selected;
   document.documentElement.dataset.theme = selected;
-  if (persist) writePreference("contact-theme", selected);
+  if (persist) selected === "auto" ? removePreference("contact-scheme") : writePreference("contact-scheme", selected);
   const isDark = selected === "dark" || (selected === "auto" && colorScheme.matches);
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.setAttribute("aria-checked", String(isDark)));
   // The veil over the wallpaper follows the theme, so the glass texture is rebuilt.
