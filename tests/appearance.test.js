@@ -172,3 +172,12 @@ test('tooltips do not inherit the wallpaper text outline', async () => {
   const css = await readFile(new URL('../public/styles-v6.css', import.meta.url), 'utf8');
   assert.match(css, /\.footer-visitor-count,\.contact-icon-button::after \{ text-shadow:none \}/);
 });
+
+test('text placed directly on a wallpaper is black with a white edge in light mode and white with a black edge in dark mode', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../public/styles-v6.css', import.meta.url), 'utf8');
+  assert.match(css, /--text-edge:rgba\(255,255,255,\.85\); --edge-ink:#000 \}/);
+  assert.match(css, /:root\[data-theme="dark"\] \{ --text-edge:rgba\(0,0,0,\.62\); --edge-ink:#fff \}/);
+  assert.match(css, /:root:not\(\[data-theme="light"\]\) \{ --text-edge:rgba\(0,0,0,\.62\); --edge-ink:#fff \}/);
+  assert.match(css, /:is\(\.identity h1,\.bio,\.links-hub h2,footer,[^)]*\) \{ color:var\(--edge-ink\) \}/);
+});

@@ -145,13 +145,15 @@ fieldset { min-width:0; margin:0; padding:20px 0 0; border:0; border-top:1px sol
 @media (max-width:420px) { .admin-page .link-add-actions { width:100% }.admin-page .link-add-actions .add-link-button { min-height:44px; padding:8px 6px; font-size:.8125rem } }
 
 /* 背景壁紙：預設漸層或上傳照片（--paper）。不加薄紗，直接壓在壁紙上的字改用跟隨深淺色的八方向 1px 描邊（--text-edge）。 */
-:root { --paper-dusk:linear-gradient(165deg,#241a4b 0%,#7b3f8f 45%,#e07a6b 78%,#f6b26b 100%); --paper-ocean:linear-gradient(170deg,#06224a 0%,#0b5394 45%,#1aa3c4 80%,#7fdbe8 100%); --paper-forest:linear-gradient(170deg,#0b2117 0%,#174d33 45%,#3c8a57 80%,#9fd18b 100%); --paper-sunset:linear-gradient(170deg,#3a1c4a 0%,#c2456b 40%,#f47c48 72%,#ffd07a 100%); --text-edge:rgba(255,255,255,.85) }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --text-edge:rgba(0,0,0,.62) } }
-:root[data-theme="dark"] { --text-edge:rgba(0,0,0,.62) }
+:root { --paper-dusk:linear-gradient(165deg,#241a4b 0%,#7b3f8f 45%,#e07a6b 78%,#f6b26b 100%); --paper-ocean:linear-gradient(170deg,#06224a 0%,#0b5394 45%,#1aa3c4 80%,#7fdbe8 100%); --paper-forest:linear-gradient(170deg,#0b2117 0%,#174d33 45%,#3c8a57 80%,#9fd18b 100%); --paper-sunset:linear-gradient(170deg,#3a1c4a 0%,#c2456b 40%,#f47c48 72%,#ffd07a 100%); --text-edge:rgba(255,255,255,.85); --edge-ink:#000 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --text-edge:rgba(0,0,0,.62); --edge-ink:#fff } }
+:root[data-theme="dark"] { --text-edge:rgba(0,0,0,.62); --edge-ink:#fff }
 [data-paper="dusk"] { --paper:var(--paper-dusk) }[data-paper="ocean"] { --paper:var(--paper-ocean) }[data-paper="forest"] { --paper:var(--paper-forest) }[data-paper="sunset"] { --paper:var(--paper-sunset) }
 .wallpaper { position:fixed; inset:0; z-index:-1; pointer-events:none; background-color:var(--bg); background-image:var(--paper,none); background-size:cover; background-position:center }
 .public-page:not([data-wallpaper="none"]) { background:transparent }
-.public-page:not([data-wallpaper="none"]) .bio,.public-page:not([data-wallpaper="none"]) footer { color:var(--text) }
+/* 直接壓在壁紙上的字：淺色黑字白邊、深色白字黑邊（--edge-ink 配 --text-edge）；玻璃、卡片、提示框裡的字照原樣。 */
+.public-page:not([data-wallpaper="none"]) :is(.identity h1,.bio,.links-hub h2,footer,.footer-credit,.footer-credit strong,.footer-link,.footer-link:hover,.footer-visitors summary) { color:var(--edge-ink) }
+.public-page:not([data-wallpaper="none"]) .footer-meta>*+*:before { color:var(--edge-ink) }
 .public-page:not([data-wallpaper="none"]) :is(.identity h1,.bio,.links-hub h2,footer) { text-shadow:1px 0 var(--text-edge),-1px 0 var(--text-edge),0 1px var(--text-edge),0 -1px var(--text-edge),.7px .7px var(--text-edge),-.7px .7px var(--text-edge),.7px -.7px var(--text-edge),-.7px -.7px var(--text-edge) }
 .public-page:not([data-wallpaper="none"]) footer { border-top-color:var(--border-strong) }
 /* 提示框自帶深淺反轉的底色，不能繼承頁尾描邊或玻璃文字陰影，否則白字配白描邊會糊成一團。 */
