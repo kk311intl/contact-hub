@@ -13,3 +13,4 @@ personal/
 .env*
 !.env.example
 .DS_Store
+/HANDOFF.md
