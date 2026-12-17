@@ -1,0 +1,60 @@
+# Tests every push to main and pull request. Deployment runs only in a repository that sets the
+# repository variable DEPLOY_ENABLED=true, and waits for approval on the "production" environment.
+# Environment secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, KV_NAMESPACE_ID.
+# Environment variables: WORKER_NAME, and optionally CUSTOM_DOMAIN, ADMIN_LANGUAGE, LEGACY_PUBLIC_UI.
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test
+      - run: npx wrangler deploy --dry-run --config wrangler.example.jsonc --outdir dist
+
+  deploy:
+    needs: test
+    if: vars.DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build deployment config
+        run: node scripts/deploy-config.mjs .wrangler-deploy.jsonc
+        env:
+          WORKER_NAME: ${{ vars.WORKER_NAME }}
+          CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+          ADMIN_LANGUAGE: ${{ vars.ADMIN_LANGUAGE }}
+          LEGACY_PUBLIC_UI: ${{ vars.LEGACY_PUBLIC_UI }}
+          KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
+      - name: Deploy
+        run: npx wrangler deploy --config .wrangler-deploy.jsonc --keep-vars --strict
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

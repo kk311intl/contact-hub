@@ -1,4 +1,4 @@
-# Contact Hub · v1.4.1
+# Contact Hub · v1.5.0
 
 [中文](#中文) · [日本語](#日本語) · [English](#english)
 
@@ -16,6 +16,7 @@
 2. 由帳號持有人執行 `npx wrangler login`；執行 `npx wrangler kv namespace create PROFILE_KV`，把建立結果中的 namespace ID 填入 `wrangler.jsonc` 的 `YOUR_KV_NAMESPACE_ID`。不要共用別人的 KV。
 3. 複製 `.dev.vars.example` 為受 Git 忽略的 `.dev.vars`，在本機填入獨一的 `ADMIN_PASSWORD` 與隨機、足夠長的 `SESSION_SECRET`。勿提交此檔或使用範例值。執行 `npm run check`，本機預覽可用 `npm run dev`。
 4. 確認 Worker 名稱不會覆寫現有服務後，首次執行 `npx wrangler deploy --secrets-file .dev.vars`。部署後開啟 Wrangler 回報的 `workers.dev` 網址檢查公開頁及 `/admin/login`。首次登入用設定的密碼；後續可在後台修改。換密碼後，KV 中的新密碼會覆蓋初始 Secret。日後更新用 `npx wrangler deploy --keep-vars --strict`，不必重送本機 Secret；若檢查到遠端設定衝突，先查明原因。
+5. 選用：以 GitHub Actions 更新。`.github/workflows/deploy.yml` 在每次推送與 pull request 時執行測試；只有在 repository 變數 `DEPLOY_ENABLED` 設為 `true` 時，才會在 `production` environment 部署。建議在該 environment 設定必要審核者，核准後才部署。Environment secrets 放 `CLOUDFLARE_API_TOKEN`（只給此 Worker 所需權限）、`CLOUDFLARE_ACCOUNT_ID`、`KV_NAMESPACE_ID`；environment 變數放 `WORKER_NAME`，以及選用的 `CUSTOM_DOMAIN`、`ADMIN_LANGUAGE`。部署設定由 `scripts/deploy-config.mjs` 依 `wrangler.example.jsonc` 產生，並沿用 `--keep-vars --strict`；兩個 Secret 仍需先以第 4 步設定。
 
 ### 使用
 
@@ -53,6 +54,7 @@ Contact Hub は Cloudflare Workers で動く個人用リンク・連絡先ペー
 2. アカウント所有者が `npx wrangler login` を実行します。`npx wrangler kv namespace create PROFILE_KV` で KV を作り、返された namespace ID を `wrangler.jsonc` の `YOUR_KV_NAMESPACE_ID` に設定します。他人の KV は使わないでください。
 3. `.dev.vars.example` を Git 対象外の `.dev.vars` にコピーし、固有の `ADMIN_PASSWORD` と十分に長いランダムな `SESSION_SECRET` をローカルで設定します。例の値を使わず、ファイルをコミットしないでください。`npm run check` で確認し、ローカル表示には `npm run dev` を使えます。
 4. 既存サービスと Worker 名が衝突しないことを確かめてから、初回は `npx wrangler deploy --secrets-file .dev.vars` を実行します。表示された `workers.dev` URL の公開ページと `/admin/login` を確認します。初回は設定したパスワードでログインし、後から管理画面で変更できます。変更後は KV の新しいパスワードが初期 Secret より優先されます。以後の更新には `npx wrangler deploy --keep-vars --strict` を使い、ローカルの Secret を再送しません。リモート設定との競合が出たら、原因を確認してください。
+5. 任意：GitHub Actions で更新します。`.github/workflows/deploy.yml` は push と pull request ごとにテストを実行し、repository 変数 `DEPLOY_ENABLED` が `true` のときだけ `production` environment でデプロイします。その environment に必須レビュー担当者を設定し、承認後にデプロイすることを推奨します。Environment secrets に `CLOUDFLARE_API_TOKEN`（この Worker に必要な権限だけ）、`CLOUDFLARE_ACCOUNT_ID`、`KV_NAMESPACE_ID` を、environment 変数に `WORKER_NAME` と任意の `CUSTOM_DOMAIN`、`ADMIN_LANGUAGE` を設定します。デプロイ設定は `scripts/deploy-config.mjs` が `wrangler.example.jsonc` から生成し、`--keep-vars --strict` を使います。二つの Secret は手順 4 で先に設定してください。
 
 ### 使い方
 
@@ -90,6 +92,7 @@ Contact Hub is a personal links and contact page for Cloudflare Workers, with a 
 2. As the account holder, run `npx wrangler login`. Run `npx wrangler kv namespace create PROFILE_KV`, then place the returned namespace ID in `wrangler.jsonc` in place of `YOUR_KV_NAMESPACE_ID`. Do not reuse someone else's KV.
 3. Copy `.dev.vars.example` to the Git-ignored `.dev.vars`. Enter a unique `ADMIN_PASSWORD` and a long random `SESSION_SECRET` locally; never commit this file or use its placeholder values. Run `npm run check`; use `npm run dev` for a local preview.
 4. Verify that your Worker name will not overwrite an existing service, then run `npx wrangler deploy --secrets-file .dev.vars` for the first deployment. Check the reported `workers.dev` public URL and `/admin/login`. Sign in with the configured password; you can change it in the editor. After a change, the new password stored in KV takes precedence over the initial secret. For later updates, use `npx wrangler deploy --keep-vars --strict` without re-uploading the local secrets. Investigate any remote configuration conflict before proceeding.
+5. Optional: update with GitHub Actions. `.github/workflows/deploy.yml` runs the tests on every push and pull request, and deploys through the `production` environment only when the repository variable `DEPLOY_ENABLED` is `true`. Add a required reviewer to that environment so each deployment waits for approval. Store `CLOUDFLARE_API_TOKEN` (limited to what this Worker needs), `CLOUDFLARE_ACCOUNT_ID` and `KV_NAMESPACE_ID` as environment secrets, and `WORKER_NAME` plus the optional `CUSTOM_DOMAIN` and `ADMIN_LANGUAGE` as environment variables. `scripts/deploy-config.mjs` builds the deployment config from `wrangler.example.jsonc`, and the deploy keeps `--keep-vars --strict`. Set the two secrets with step 4 first.
 
 ### Use
 
