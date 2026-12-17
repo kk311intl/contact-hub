@@ -13,6 +13,5 @@ personal/
 .env*
 !.env.example
 .DS_Store
-/HANDOFF.md
 .wrangler-deploy.jsonc
 dist/
