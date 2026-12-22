@@ -134,6 +134,14 @@ test("counter extension preserves existing totals and counting cookies", async (
   assert.equal(counter.analytics.report().writeFailure, degraded.writeFailure);
 });
 
+test("recognized bots see the visitor count without adding to it", async () => {
+  const counter = new VisitorCounter({ storage: storage() });
+  const visit = async (ua) => (await counter.fetch(new Request("https://counter.invalid/visit", { method: "POST", body: JSON.stringify({ existing: false, ip: "test-hash", day: new Date().toISOString().slice(0, 10), analytics: metadata(ua) }) }))).json();
+  assert.deepEqual(await visit(), { count: 1, counted: true });
+  assert.deepEqual(await visit("Googlebot/2"), { count: 1, counted: false });
+  assert.deepEqual(await visit(), { count: 2, counted: true });
+});
+
 test('visitor counts and IP limits roll back together when storage fails', async () => {
   const s = storage();
   const counter = new VisitorCounter({ storage: s });

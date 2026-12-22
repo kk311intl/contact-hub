@@ -12,11 +12,12 @@ export class VisitorCounter {
   }
 
   async fetch(request) {
-    const { existing, ip, day } = await request.json();
-    return Response.json(this.storage.transactionSync(() => this.visit(existing, ip, day)));
+    const { existing, ip, day, analytics } = await request.json();
+    // Recognized bots see the current number without adding to it.
+    return Response.json(this.storage.transactionSync(() => this.visit(existing, ip, day, analytics?.bot === true)));
   }
 
-  visit(existing, ip, day) {
+  visit(existing, ip, day, bot = false) {
     let total = this.sql.exec("SELECT visitors, day, daily FROM totals WHERE id = 1").one();
     if (total.day !== day) {
       this.sql.exec("DELETE FROM daily_ips");
@@ -24,7 +25,7 @@ export class VisitorCounter {
       total = { ...total, day, daily: 0 };
     }
     let counted = existing;
-    if (!existing && total.daily < 2000) {
+    if (!existing && !bot && total.daily < 2000) {
       const visits = this.sql.exec("SELECT visits FROM daily_ips WHERE ip = ?", ip).toArray()[0]?.visits || 0;
       if (visits < 30) {
         this.sql.exec("INSERT INTO daily_ips (ip, visits) VALUES (?, 1) ON CONFLICT(ip) DO UPDATE SET visits = visits + 1", ip);

@@ -222,7 +222,8 @@ export function publicConfig(config) {
 export function detectLanguage(header = "") {
   const codes = header.toLowerCase().split(",").map((part) => part.trim().split(";")[0]);
   for (const code of codes) {
-    if (code === "zh-tw" || code === "zh-hk" || code.startsWith("zh-hant")) return "zh-TW";
+    // Traditional Chinese is the only Chinese version, and closer for any Chinese reader than English.
+    if (code === "zh" || code.startsWith("zh-")) return "zh-TW";
     if (code === "ja" || code.startsWith("ja-")) return "ja";
     if (code === "en" || code.startsWith("en-")) return "en";
   }

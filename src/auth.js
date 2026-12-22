@@ -116,7 +116,7 @@ async function derivePassword(password, salt, iterations) {
   return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, material, 256));
 }
 
-function readCookie(header, name) {
+export function readCookie(header, name) {
   for (const part of header.split(";")) {
     const [key, ...value] = part.trim().split("=");
     if (key === name) return value.join("=");

@@ -1,5 +1,5 @@
-import { CONFIG_KEY, DEFAULT_CONFIG, MAX_BODY_BYTES, MAX_WALLPAPER_BYTES, WALLPAPER_TYPES, adminLanguage, detectLanguage, normalizeConfig, publicConfig, validateConfig, wallpaperKey } from "./config.js";
-import { AUTH_KEY, adminSessionValid, clearSessionCookie, createPasswordRecord, createSession, credentialsValid, loadAuth, sameOrigin, sessionCookie } from "./auth.js";
+import { CONFIG_KEY, DEFAULT_CONFIG, LANGUAGES, MAX_BODY_BYTES, MAX_WALLPAPER_BYTES, WALLPAPER_TYPES, adminLanguage, detectLanguage, normalizeConfig, publicConfig, validateConfig, wallpaperKey } from "./config.js";
+import { AUTH_KEY, adminSessionValid, clearSessionCookie, createPasswordRecord, createSession, credentialsValid, loadAuth, readCookie, sameOrigin, sessionCookie } from "./auth.js";
 import { renderAdmin, renderForbidden, renderHome, renderLogin, renderNotFound } from "./render.js";
 import { uiFor } from "./i18n.js";
 import { newVisitorCookie, visitorCookieValid, visitorIpHash } from "./visitors.js";
@@ -20,6 +20,8 @@ export default {
     try {
       const wallpaper = /^\/wallpaper\/([0-9a-f]{24})$/.exec(url.pathname);
       if (wallpaper) return await serveWallpaper(request, env, ctx, wallpaper[1], lang);
+      const avatar = /^\/avatar\/([0-9a-f]{24})$/.exec(url.pathname);
+      if (avatar) return await serveAvatar(request, env, ctx, avatar[1], lang);
       if (url.pathname === "/api/admin/wallpaper") return await handleWallpaperUpload(request, env, lang);
       if (url.pathname === "/api/profile") return request.method === "GET" ? json(publicConfig(await loadConfig(env)), 200, { "Cache-Control": "no-store" }) : methodNotAllowed("GET", lang);
       if (url.pathname === "/api/admin/config") return await handleAdminApi(request, env, url, lang);
@@ -33,24 +35,13 @@ export default {
         return html(renderAdmin(await loadConfig(env), lang), 200, { "Cache-Control": "no-store" });
       }
       if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
-        const config = await loadConfig(env);
-        const publicLang = detectLanguage(request.headers.get("Accept-Language") || "");
-        const headers = { "Cache-Control": "no-store" };
-        let visitorCount = null;
-        if (request.method === "GET" && env.VISITOR_COUNTER) {
-          try {
-            const existing = await visitorCookieValid(request, env.SESSION_SECRET);
-            const ip = await visitorIpHash(request, env.SESSION_SECRET);
-            const stub = env.VISITOR_COUNTER.get(env.VISITOR_COUNTER.idFromName("site"));
-            const response = await stub.fetch("https://counter.invalid/visit", { method: "POST", body: JSON.stringify({ existing, ip, day: new Date().toISOString().slice(0, 10) }) });
-            const result = await response.json();
-            visitorCount = result.count;
-            if (result.counted && !existing) headers["Set-Cookie"] = await newVisitorCookie(env.SESSION_SECRET, url.protocol === "https:");
-          } catch (error) {
-            console.error("Visitor counter failed", error instanceof Error ? error.message : "Unknown error");
-          }
-        }
-        return html(renderHome(config, publicLang, url.origin, visitorCount), 200, headers);
+        const [config, visitor] = await Promise.all([loadConfig(env).then(withAvatarUrl), countVisitor(request, env, url)]);
+        const cookies = request.headers.get("Cookie") || "";
+        const language = readCookie(cookies, "contact-language");
+        const scheme = readCookie(cookies, "contact-scheme");
+        const publicLang = LANGUAGES.includes(language) ? language : detectLanguage(request.headers.get("Accept-Language") || "");
+        const theme = ["light", "dark"].includes(scheme) ? scheme : "auto";
+        return html(renderHome(config, publicLang, url.origin, visitor.count, theme), 200, { "Cache-Control": "no-store", ...visitor.headers });
       }
       const asset = await env.ASSETS.fetch(request);
       if (asset.status !== 404) return withSecurity(asset);
@@ -64,6 +55,24 @@ export default {
     }
   }
 };
+
+// A counter problem never blocks the page; it only hides the number.
+async function countVisitor(request, env, url) {
+  const visitor = { count: null, headers: {} };
+  if (request.method !== "GET" || !env.VISITOR_COUNTER) return visitor;
+  try {
+    const existing = await visitorCookieValid(request, env.SESSION_SECRET);
+    const ip = await visitorIpHash(request, env.SESSION_SECRET);
+    const stub = env.VISITOR_COUNTER.get(env.VISITOR_COUNTER.idFromName("site"));
+    const response = await stub.fetch("https://counter.invalid/visit", { method: "POST", body: JSON.stringify({ existing, ip, day: new Date().toISOString().slice(0, 10) }) });
+    const result = await response.json();
+    visitor.count = result.count;
+    if (result.counted && !existing) visitor.headers["Set-Cookie"] = await newVisitorCookie(env.SESSION_SECRET, url.protocol === "https:");
+  } catch (error) {
+    console.error("Visitor counter failed", error instanceof Error ? error.message : "Unknown error");
+  }
+  return visitor;
+}
 
 async function handleAdminApi(request, env, url, lang) {
   const message = uiFor(lang).api;
@@ -110,8 +119,7 @@ async function handleWallpaperUpload(request, env, lang) {
   const bytes = await readBytes(request, MAX_WALLPAPER_BYTES);
   if (bytes === null) return json({ error: message.bodyTooLarge }, 413);
   if (!imageMatches(bytes, type)) return json({ error: message.invalidImage }, 400);
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  const id = [...digest.slice(0, 12)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const id = await contentId(bytes);
   // Re-uploading the photo already in use must not give it an expiry.
   if ((await loadConfig(env)).appearance.photo !== id) {
     await env.PROFILE_KV.put(wallpaperKey(id), bytes, { expirationTtl: 7 * 24 * 60 * 60, metadata: { type } });
@@ -119,18 +127,47 @@ async function handleWallpaperUpload(request, env, lang) {
   return json({ id }, 200, { "Cache-Control": "no-store" });
 }
 
-// Ids are content hashes, so a response never changes and can be cached for a year.
 async function serveWallpaper(request, env, ctx, id, lang) {
+  return serveImage(request, ctx, lang, async () => {
+    const stored = await env.PROFILE_KV.getWithMetadata(wallpaperKey(id), "arrayBuffer");
+    if (!stored?.value) return null;
+    return { body: stored.value, type: WALLPAPER_TYPES.includes(stored.metadata?.type) ? stored.metadata.type : "image/jpeg" };
+  });
+}
+
+// An uploaded avatar is a data URL inside the settings. Pages link to it by hash, so browsers cache it
+// instead of receiving it several times in every page.
+async function serveAvatar(request, env, ctx, id, lang) {
+  return serveImage(request, ctx, lang, async () => {
+    const { avatar } = await loadConfig(env);
+    const match = /^data:(image\/(?:jpeg|png|webp));base64,([a-z0-9+/]+={0,2})$/i.exec(avatar);
+    if (!match) return null;
+    // A page and this request can see different settings while KV syncs: show the current avatar, uncached.
+    return { body: Uint8Array.from(atob(match[2]), (character) => character.charCodeAt(0)), type: match[1].toLowerCase(), temporary: await contentId(new TextEncoder().encode(avatar)) !== id };
+  });
+}
+
+async function withAvatarUrl(config) {
+  return config.avatar.startsWith("data:") ? { ...config, avatar: `/avatar/${await contentId(new TextEncoder().encode(config.avatar))}` } : config;
+}
+
+async function contentId(bytes) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return [...digest.slice(0, 12)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+// Ids are content hashes, so a response never changes and can be cached for a year.
+async function serveImage(request, ctx, lang, load) {
   if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD", lang);
   const cache = typeof caches === "undefined" ? null : caches.default;
-  const cacheKey = new Request(new URL(request.url).origin + "/wallpaper/" + id);
+  const url = new URL(request.url);
+  const cacheKey = new Request(url.origin + url.pathname);
   const cached = await cache?.match(cacheKey);
   if (cached) return request.method === "HEAD" ? new Response(null, cached) : cached;
-  const stored = await env.PROFILE_KV.getWithMetadata(wallpaperKey(id), "arrayBuffer");
-  if (!stored?.value) return new Response(uiFor(lang).api.notFound, { status: 404, headers: { ...securityHeaders, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-  const type = WALLPAPER_TYPES.includes(stored.metadata?.type) ? stored.metadata.type : "image/jpeg";
-  const response = new Response(stored.value, { headers: { ...securityHeaders, "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } });
-  if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
+  const image = await load();
+  if (!image) return new Response(uiFor(lang).api.notFound, { status: 404, headers: { ...securityHeaders, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  const response = new Response(image.body, { headers: { ...securityHeaders, "Content-Type": image.type, "Cache-Control": image.temporary ? "no-store" : "public, max-age=31536000, immutable" } });
+  if (cache && ctx?.waitUntil && !image.temporary) ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
   return request.method === "HEAD" ? new Response(null, response) : response;
 }
 
@@ -177,10 +214,10 @@ async function handleLogin(request, env, url, lang) {
   const message = uiFor(lang).api;
   if (request.method === "GET" || request.method === "HEAD") {
     if (await adminSessionValid(request, env)) return redirect("/admin");
-    return html(renderLogin(await loadConfig(env), "", lang), 200, { "Cache-Control": "no-store" });
+    return html(renderLogin(await withAvatarUrl(await loadConfig(env)), "", lang), 200, { "Cache-Control": "no-store" });
   }
   if (request.method !== "POST") return methodNotAllowed("GET, HEAD, POST", lang);
-  const config = await loadConfig(env);
+  const config = await withAvatarUrl(await loadConfig(env));
   if (!sameOrigin(request)) return html(renderLogin(config, message.loginOrigin, lang), 403, { "Cache-Control": "no-store" });
   const type = request.headers.get("Content-Type") || "";
   if (!type.toLowerCase().startsWith("application/x-www-form-urlencoded")) return html(renderLogin(config, message.loginFormat, lang), 415, { "Cache-Control": "no-store" });

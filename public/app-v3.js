@@ -5,11 +5,15 @@ const translations = bootstrap.ui || {};
 function readPreference(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
+// The cookie copy lets the server send the chosen language and scheme at once, without a flash.
 function writePreference(key, value) {
-  try { localStorage.setItem(key, value); } catch { /* Preferences still apply to this page. */ }
+  try { localStorage.setItem(key, value); preferenceCookie(key, value, 31536000); } catch { /* Preferences still apply to this page. */ }
 }
 function removePreference(key) {
-  try { localStorage.removeItem(key); } catch { /* Nothing stored. */ }
+  try { localStorage.removeItem(key); preferenceCookie(key, "", 0); } catch { /* Nothing stored. */ }
+}
+function preferenceCookie(key, value, age) {
+  document.cookie = `${key}=${value}; Path=/; SameSite=Lax; Max-Age=${age}${globalThis.location?.protocol === "https:" ? "; Secure" : ""}`;
 }
 const storedLanguage = readPreference("contact-language");
 const currentLanguage = storedLanguage && Object.hasOwn(translations, storedLanguage) ? storedLanguage : detectBrowserLanguage();
@@ -23,7 +27,8 @@ let glassFrame = 0;
 removePreference("contact-theme");
 const storedTheme = readPreference("contact-scheme");
 let currentTheme = ["light", "dark"].includes(storedTheme) ? storedTheme : "auto";
-applyTheme(currentTheme);
+// Loading writes the stored choices again, so their cookies exist and do not expire for returning visitors.
+applyTheme(currentTheme, currentTheme !== "auto");
 
 // Picking the system's own scheme returns to "auto", and a system change clears any manual choice,
 // so the page never stays stuck on a scheme picked long ago.
@@ -38,7 +43,7 @@ document.querySelectorAll("[data-language]").forEach((select) => {
   select.value = currentLanguage;
   select.addEventListener("change", () => applyLanguage(select.value, true));
 });
-applyLanguage(currentLanguage);
+applyLanguage(currentLanguage, currentLanguage === storedLanguage);
 
 let copyToastTimer;
 document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
@@ -81,7 +86,7 @@ document.querySelector("[data-avatar]")?.addEventListener("error", (event) => {
 function detectBrowserLanguage() {
   for (const raw of navigator.languages?.length ? navigator.languages : [navigator.language]) {
     const code = String(raw).toLowerCase();
-    if (["zh-tw", "zh-hk"].includes(code) || code.startsWith("zh-hant")) return "zh-TW";
+    if (code === "zh" || code.startsWith("zh-")) return "zh-TW";
     if (code === "ja" || code.startsWith("ja-")) return "ja";
     if (code === "en" || code.startsWith("en-")) return "en";
   }

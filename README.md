@@ -34,7 +34,7 @@ App 內自動跳轉可在「網站設定」開啟，預設關閉，倒數 1–10
 
 ### 統計與注意事項
 
-登入後可看國家／地區、設備、系統、瀏覽器、App 與來源網域。統計以 UTC 保存 30 天，提供今日／7 天／30 天檢視；每天最多記錄 5,000 次首頁請求（含已辨識機器人），來源網域最多 50 種，其餘合併。分類資料不保留原始 IP、完整 UA 或來源路徑／查詢；分類是推測，訪問次數不是獨立人數。報表僅供登入者查看，手動更新；達上限或寫入異常會提示資料可能不完整。免費額度仍可能耗盡。
+登入後可看國家／地區、設備、系統、瀏覽器、App 與來源網域。統計以 UTC 保存 30 天，提供今日／7 天／30 天檢視；每天最多記錄 5,000 次首頁請求（含已辨識機器人），來源網域最多 50 種，其餘合併。分類資料不保留原始 IP、完整 UA 或來源路徑／查詢；分類是推測，訪問次數不是獨立人數。頁尾的訪客計數不計入已辨識的機器人。報表僅供登入者查看，手動更新；達上限或寫入異常會提示資料可能不完整。免費額度仍可能耗盡。
 
 每日概況以雙柱狀圖顯示訪問與機器人請求；懸停、點擊或鍵盤選擇可查看數值，30 天可橫向滑動，未有記錄的日期不視為零。
 
@@ -72,7 +72,7 @@ Contact Hub は Cloudflare Workers で動く個人用リンク・連絡先ペー
 
 ### 統計と注意点
 
-ログイン後、国・地域、端末、OS、ブラウザー、アプリ、参照元ドメイン別の統計を確認できます。UTC 基準で30日間保存し、今日・7日間・30日間を選べます。記録は識別されたボットを含め1日5,000件、参照元ドメインは50種類までで、残りはまとめます。分類データに元の IP、完全な UA、参照元のパスやクエリは保存しません。分類は推定で、アクセス回数は訪問者数とは異なります。報告はログインした人だけが閲覧し、手動で更新します。上限や書き込み失敗は警告しますが、無料枠を超える可能性はあります。
+ログイン後、国・地域、端末、OS、ブラウザー、アプリ、参照元ドメイン別の統計を確認できます。UTC 基準で30日間保存し、今日・7日間・30日間を選べます。記録は識別されたボットを含め1日5,000件、参照元ドメインは50種類までで、残りはまとめます。分類データに元の IP、完全な UA、参照元のパスやクエリは保存しません。分類は推定で、アクセス回数は訪問者数とは異なります。フッターの訪問者カウンターは識別されたボットを数えません。報告はログインした人だけが閲覧し、手動で更新します。上限や書き込み失敗は警告しますが、無料枠を超える可能性はあります。
 
 日別の概要はアクセスとボットの棒グラフで表示します。カーソル・タップ・キーボードで数値を確認でき、30日表示は横スクロールに対応します。記録のない日はゼロと区別します。
 
@@ -110,7 +110,7 @@ The Appearance tab sets the public page wallpaper (none, four gradients, or an u
 
 ### Statistics and notes
 
-After sign-in, view country/region, device, OS, browser, app, and referrer-domain statistics. Data is kept for 30 UTC days, with today/7-day/30-day views. Recording stops after 5,000 homepage requests per day, including recognized bots; up to 50 referrer domains are kept separately and the rest grouped. Category data does not retain raw IPs, full UAs, or referrer paths/queries. Categories are estimates and page views are not unique visitors. Reports require sign-in and refresh manually. Limit and write-failure warnings flag incomplete data; free quotas can still be exhausted.
+After sign-in, view country/region, device, OS, browser, app, and referrer-domain statistics. Data is kept for 30 UTC days, with today/7-day/30-day views. Recording stops after 5,000 homepage requests per day, including recognized bots; up to 50 referrer domains are kept separately and the rest grouped. Category data does not retain raw IPs, full UAs, or referrer paths/queries. Categories are estimates and page views are not unique visitors. The footer visitor counter skips recognized bots. Reports require sign-in and refresh manually. Limit and write-failure warnings flag incomplete data; free quotas can still be exhausted.
 
 The daily chart separates visits and bot requests. Hover, tap or focus a date for values; the 30-day view scrolls horizontally. Missing records are distinguished from zero.
 

@@ -193,6 +193,9 @@ fieldset { min-width:0; margin:0; padding:20px 0 0; border:0; border-top:1px sol
 /* glass.js 的畫布：第一幀畫好後元件才標上 data-lg，這時才關掉元件原本的 backdrop-filter。 */
 .public-page { --lg-gl-rim:.6; --lg-gl-shine:.5; --lg-gl-disp:.18; --lg-gl-shade:.12; --lg-gl-frost:.08; --lg-gl-bezel:28; --lg-gl-depth:1.45 }
 .public-page[data-glass="liquid"] { --lg-gl-frost:.00667 }
+/* 淺色模式：有文字的玻璃加白、小字用主文字色，最暗的壁紙上對比仍有 4.5:1 以上。 */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .public-page:not([data-glass="off"]) :is(.site-card,.status) { --glass-fill:rgba(255,255,255,.55); --glass-hover:rgba(255,255,255,.65); --muted:#1d1d1f } }
+:root[data-theme="light"] .public-page:not([data-glass="off"]) :is(.site-card,.status) { --glass-fill:rgba(255,255,255,.55); --glass-hover:rgba(255,255,255,.65); --muted:#1d1d1f }
 .lg-lens { display:none }
 [data-lg]>.lg-lens { display:block; position:absolute!important; inset:auto; z-index:-2!important; margin:0!important; padding:0!important; border:0!important; overflow:hidden; pointer-events:none; transform:none!important }
 .lg-lens>canvas { display:block; width:100%; height:100% }

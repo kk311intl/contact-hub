@@ -2,7 +2,7 @@ import { iconSvg } from "../public/icons.js";
 import { publicStrings, uiFor } from "./i18n.js";
 import { GLASS_STYLES, WALLPAPERS, normalizeConfig, publicConfig } from "./config.js";
 
-export function renderHome(config, lang, origin, visitorCount = null) {
+export function renderHome(config, lang, origin, visitorCount = null, theme = "auto") {
   config = publicConfig(config);
   const ui = uiFor(lang);
   const links = [...config.links].sort((a, b) => a.order - b.order);
@@ -17,6 +17,7 @@ export function renderHome(config, lang, origin, visitorCount = null) {
   const paper = wallpaper === "none" ? "" : `<div class="wallpaper" aria-hidden="true" data-paper="${wallpaper}"${wallpaper === "photo" ? ` data-photo="/wallpaper/${escapeAttr(photo)}"` : ""}></div>`;
   return documentShell({
     lang,
+    theme,
     title: config.settings.siteTitle || `${config.name} — ${ui.contact}`,
     description,
     canonical,
@@ -122,8 +123,8 @@ export function renderLogin(config, error = "", lang = "en") {
   });
 }
 
-function documentShell({ lang, title, description, canonical, favicon = "", bodyClass, bodyAttrs = "", preload = "", body }) {
-  return `<!doctype html><html lang="${lang === "zh-TW" ? "zh-Hant" : lang}" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeAttr(description)}"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050505">${canonical ? `<link rel="canonical" href="${escapeAttr(canonical)}"><meta property="og:url" content="${escapeAttr(canonical)}">` : ""}<meta property="og:type" content="profile"><meta property="og:title" content="${escapeAttr(title)}"><meta property="og:description" content="${escapeAttr(description)}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${escapeAttr(title)}"><meta name="twitter:description" content="${escapeAttr(description)}"><link rel="icon" href="${escapeAttr(favicon || "/favicon.svg")}"><link rel="stylesheet" href="/styles-v6.css">${preload ? `<link rel="preload" as="image" href="${escapeAttr(preload)}" fetchpriority="high">` : ""}</head><body class="${bodyClass}"${bodyAttrs}>${body}</body></html>`;
+function documentShell({ lang, theme = "auto", title, description, canonical, favicon = "", bodyClass, bodyAttrs = "", preload = "", body }) {
+  return `<!doctype html><html lang="${lang === "zh-TW" ? "zh-Hant" : lang}" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeAttr(description)}"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050505">${canonical ? `<link rel="canonical" href="${escapeAttr(canonical)}"><meta property="og:url" content="${escapeAttr(canonical)}">` : ""}<meta property="og:type" content="profile"><meta property="og:title" content="${escapeAttr(title)}"><meta property="og:description" content="${escapeAttr(description)}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${escapeAttr(title)}"><meta name="twitter:description" content="${escapeAttr(description)}"><link rel="icon" href="${escapeAttr(favicon || "/favicon.svg")}"><link rel="stylesheet" href="/styles-v6.css">${preload ? `<link rel="preload" as="image" href="${escapeAttr(preload)}" fetchpriority="high">` : ""}</head><body class="${bodyClass}"${bodyAttrs}>${body}</body></html>`;
 }
 
 function preferenceControls(lang) {

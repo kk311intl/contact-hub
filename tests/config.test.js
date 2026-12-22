@@ -4,6 +4,7 @@ import { DEFAULT_CONFIG, detectLanguage, normalizeConfig, validateConfig } from 
 
 test("detects supported browser languages and falls back to English", () => {
   assert.equal(detectLanguage("zh-HK,zh;q=0.9,en;q=0.8"), "zh-TW");
+  for (const header of ["zh", "zh-CN,zh;q=0.9,en;q=0.8", "zh-Hans-CN", "zh-SG"]) assert.equal(detectLanguage(header), "zh-TW", header);
   assert.equal(detectLanguage("ja-JP,ja;q=0.9"), "ja");
   assert.equal(detectLanguage("fr-FR,fr;q=0.9"), "en");
 });
