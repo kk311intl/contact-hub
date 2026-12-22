@@ -1,15 +1,7 @@
 const bootstrap = JSON.parse(document.querySelector("#bootstrap")?.textContent || "{}");
 const config = bootstrap.config;
-const copyMessages = {
-  "zh-TW": { success: "已複製帳戶", failure: "無法複製，請手動複製：" },
-  en: { success: "Account copied", failure: "Could not copy. Please copy manually: " },
-  ja: { success: "アカウントをコピーしました", failure: "コピーできませんでした。手動でコピーしてください：" }
-};
-const translations = {
-  "zh-TW": { statistics: "訪問統計", statisticsUnavailable: "暫時無法取得訪客數", contact: "聯絡方式", websites: "網站", language: "語言", theme: "外觀", pending: "準備中", skip: "跳至主要內容", visitor: (n) => `第 ${n.toLocaleString("zh-TW")} 位來訪者` },
-  en: { statistics: "Visit statistics", statisticsUnavailable: "Visitor count is temporarily unavailable", contact: "Contact", websites: "Websites", language: "Language", theme: "Appearance", pending: "Coming soon", skip: "Skip to content", visitor: (n) => `Visitor #${n.toLocaleString("en")}` },
-  ja: { statistics: "アクセス統計", statisticsUnavailable: "訪問者数を取得できません", contact: "連絡先", websites: "ウェブサイト", language: "言語", theme: "外観", pending: "準備中", skip: "本文へ移動", visitor: (n) => `${n.toLocaleString("ja")}人目の訪問者` }
-};
+// Strings for all three languages come from src/i18n.js, so the page can switch language without reloading.
+const translations = bootstrap.ui || {};
 function readPreference(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -57,10 +49,10 @@ document.querySelectorAll("[data-copy]").forEach((button) => button.addEventList
     failed = true;
   }
   const lang = document.documentElement.lang === "zh-Hant" ? "zh-TW" : document.documentElement.lang;
-  const messages = copyMessages[lang] || copyMessages.en;
+  const messages = translations[lang] || translations.en;
   const toast = document.querySelector("[data-toast]");
   clearTimeout(copyToastTimer);
-  toast.textContent = failed ? messages.failure + button.dataset.copy : messages.success;
+  toast.textContent = failed ? messages.copyFailure + button.dataset.copy : messages.copySuccess;
   toast.className = `toast show${failed ? " error" : ""}`;
   if (!failed) copyToastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
 }));
@@ -103,7 +95,7 @@ function applyTheme(theme, persist = false) {
   if (persist) selected === "auto" ? removePreference("contact-scheme") : writePreference("contact-scheme", selected);
   const isDark = selected === "dark" || (selected === "auto" && colorScheme.matches);
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.setAttribute("aria-checked", String(isDark)));
-  // The veil over the wallpaper follows the theme, so the glass texture is rebuilt.
+  // The glass tint and the wallpaper text edge follow the theme, so the glass texture is rebuilt.
   paintGlass();
 }
 
@@ -111,12 +103,13 @@ function applyLanguage(language, persist = false) {
   const lang = Object.hasOwn(translations, language) ? language : "en";
   document.documentElement.lang = lang === "zh-TW" ? "zh-Hant" : lang;
   if (persist) writePreference("contact-language", lang);
-  document.querySelectorAll("[data-language]").forEach((select) => { select.value = lang; select.setAttribute("aria-label", translations[lang].language); });
-  if (!config) return;
   const ui = translations[lang];
+  if (!ui) return;
+  document.querySelectorAll("[data-language]").forEach((select) => { select.value = lang; select.setAttribute("aria-label", ui.language); });
+  if (!config) return;
   const visitor = document.querySelector("[data-visitors]");
   if (visitor) {
-    const text = visitor.dataset.count ? ui.visitor(Number(visitor.dataset.count)) : ui.statisticsUnavailable;
+    const text = visitor.dataset.count ? ui.visitor.replace("{n}", Number(visitor.dataset.count).toLocaleString(lang)) : ui.statisticsUnavailable;
     visitor.querySelector("[data-visitor-count]").textContent = text;
     visitor.querySelector("summary").setAttribute("aria-label", visitor.dataset.count ? text : ui.statistics);
   }
@@ -126,7 +119,7 @@ function applyLanguage(language, persist = false) {
   if (websitesTitle) websitesTitle.textContent = ui.websites;
   document.querySelector("[data-contact-icons]")?.setAttribute("aria-label", ui.contact);
   document.querySelectorAll(".preferences label:first-child > span:not(.lg-lens)").forEach((node) => { node.textContent = ui.language; });
-  document.querySelectorAll("[data-theme-toggle]").forEach((node) => { node.setAttribute("aria-label", ui.theme); });
+  document.querySelectorAll("[data-theme-toggle]").forEach((node) => { node.setAttribute("aria-label", ui.appearance); });
   const skip = document.querySelector(".skip-link");
   if (skip) skip.textContent = ui.skip;
   document.querySelectorAll("[data-pending]").forEach((node) => { node.textContent = ui.pending; });

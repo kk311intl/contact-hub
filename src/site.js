@@ -246,7 +246,7 @@ export async function readBody(request, limit) {
   } finally { reader.releaseLock(); }
 }
 // Binary counterpart of readBody with the same streaming limit.
-export async function readBytes(request, limit) {
+async function readBytes(request, limit) {
   if (Number(request.headers.get("Content-Length")) > limit) return null;
   if (!request.body) return new Uint8Array();
   const reader = request.body.getReader();

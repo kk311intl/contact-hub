@@ -120,3 +120,15 @@ test("admin and login follow the deployment's fixed language", () => {
     assert.match(login, /class="login-mark"[^>]*><img src="https:\/\/example\.com\/avatar\.webp"/);
   }
 });
+
+test('the public page passes one shared set of strings to the language switcher', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { publicStrings } = await import('../src/i18n.js');
+  const html = renderHome(normalizeConfig(DEFAULT_CONFIG), 'ja', 'https://example.com', 123);
+  const boot = JSON.parse(html.match(/<script type="application\/json" id="bootstrap">(.*?)<\/script>/)[1]);
+  assert.deepEqual(boot.ui, publicStrings());
+  assert.match(html, /aria-label="外観" data-theme-toggle/);
+  const app = readFileSync(new URL('../public/app-v3.js', import.meta.url), 'utf8');
+  assert.match(app, /const translations = bootstrap\.ui \|\| \{\};/);
+  assert.doesNotMatch(app, /人目の訪問者|位來訪者|Visitor #/);
+});

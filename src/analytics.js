@@ -1,7 +1,7 @@
 // Existing table names and category keys are retained for data compatibility.
 export const DAILY_LIMIT = 5000;
 const DAY = 86400000;
-export const DIMENSIONS = { country: "國家／地區", device: "設備", os: "作業系統", browser: "瀏覽器", app: "App 內瀏覽器", source: "來源網域" };
+const DIMENSIONS = { country: "國家／地區", device: "設備", os: "作業系統", browser: "瀏覽器", app: "App 內瀏覽器", source: "來源網域" };
 
 const TEXT = {
   "zh-TW": {

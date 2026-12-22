@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { publicStrings } from "../src/i18n.js";
+
+// The public page passes the strings for all three languages in #bootstrap.
+const BOOTSTRAP = { textContent: JSON.stringify({ ui: publicStrings() }) };
 
 test("clipboard feedback follows the current visitor language and reports failures", async () => {
   const source = readFileSync(new URL("../public/app-v3.js", import.meta.url), "utf8");
@@ -16,7 +20,7 @@ test("clipboard feedback follows the current visitor language and reports failur
       const toast = { classList: { remove() {} } };
       const document = {
         documentElement: { lang: "en", dataset: {} },
-        querySelector: (selector) => selector === "#bootstrap" ? { textContent: "{}" } : selector === "[data-toast]" ? toast : null,
+        querySelector: (selector) => selector === "#bootstrap" ? BOOTSTRAP : selector === "[data-toast]" ? toast : null,
         querySelectorAll: (selector) => selector === "[data-copy]" ? [button] : []
       };
       vm.runInNewContext(source, {
@@ -42,7 +46,7 @@ test("denied storage does not prevent language, theme or event initialization", 
   for (const language of ['zh-TW', 'ja', 'en']) {
     const document = {
       documentElement: { lang: 'en', dataset: {} },
-      querySelector: () => null, querySelectorAll: () => []
+      querySelector: (selector) => selector === '#bootstrap' ? BOOTSTRAP : null, querySelectorAll: () => []
     };
     const context = vm.createContext({
       document, navigator: { language },
@@ -61,7 +65,7 @@ test("denied storage does not prevent language, theme or event initialization", 
 test('invalid stored language keys fall back to the browser language', () => {
   const source = readFileSync(new URL('../public/app-v3.js', import.meta.url), 'utf8');
   for (const stored of ['__proto__', 'constructor', 'toString']) {
-    const document = { documentElement: { lang: 'en', dataset: {} }, querySelector: () => null, querySelectorAll: () => [] };
+    const document = { documentElement: { lang: 'en', dataset: {} }, querySelector: (selector) => selector === '#bootstrap' ? BOOTSTRAP : null, querySelectorAll: () => [] };
     vm.runInNewContext(source, { document, navigator: { language: 'ja' }, localStorage: { getItem: key => key === 'contact-language' ? stored : null }, matchMedia: () => ({ matches: false, addEventListener() {} }) });
     assert.equal(document.documentElement.lang, 'ja');
   }
