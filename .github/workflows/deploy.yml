@@ -1,5 +1,6 @@
 # Tests every push to main and pull request. Deployment runs only in a repository that sets the
-# repository variable DEPLOY_ENABLED=true, and waits for approval on the "production" environment.
+# repository variable DEPLOY_ENABLED=true, and waits for approval only if the
+# "production" environment has required reviewers.
 # Environment secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, KV_NAMESPACE_ID.
 # Environment variables: WORKER_NAME, and optionally CUSTOM_DOMAIN, ADMIN_LANGUAGE.
 name: Test and deploy
