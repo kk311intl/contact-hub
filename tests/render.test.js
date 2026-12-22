@@ -81,22 +81,22 @@ test("renders the current year, shared profile name, and optional footer link", 
   config.settings.footerLinks[0] = { id: "status", label: "Status", url: "https://status.example.com", order: 1 };
   const html = renderHome(config, "en", "https://example.com");
   assert.match(html, new RegExp(`© ${new Date().getUTCFullYear()}`));
-  assert.match(html, /<span data-credit>Powered by <\/span><strong data-footer-name>Example Person<\/strong><span data-credit-end><\/span>/);
+  assert.match(html, /<span class="footer-credit">Powered by <strong data-footer-name>Example Person<\/strong><\/span>/);
   assert.match(html, />Status<\/a>/);
   config.settings.footerLinks[0].url = "";
   assert.doesNotMatch(renderHome(config, "en", "https://example.com"), /class="footer-link"/);
 });
 
-test("the public page uses one language switcher and a footer credit in each language", () => {
+test("the public page uses one language switcher and keeps Powered by in every language", () => {
   const config = normalizeConfig(DEFAULT_CONFIG);
   const ja = renderHome(config, "ja", "https://example.com", 123);
   assert.match(ja, /<label class="language-control">/);
   assert.match(ja, /<option value="en">English<\/option>/);
   assert.match(ja, /aria-label="外観" data-theme-toggle/);
   assert.match(ja, /<header class="topbar" aria-label="サイトの表示設定" data-preferences>/);
-  assert.match(ja, /<span data-credit>制作：<\/span><strong data-footer-name>/);
+  assert.match(ja, /<span class="footer-credit">Powered by <strong data-footer-name>/);
   assert.match(ja, /123人目の訪問者/);
-  assert.match(renderHome(config, "zh-TW", "https://example.com"), /<span data-credit>由 <\/span><strong data-footer-name>[^<]*<\/strong><span data-credit-end> 製作<\/span>/);
+  assert.match(renderHome(config, "zh-TW", "https://example.com"), /<span class="footer-credit">Powered by <strong data-footer-name>/);
   assert.doesNotMatch(ja, /language-icon|Site preferences/);
 });
 

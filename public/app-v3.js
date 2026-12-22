@@ -120,8 +120,6 @@ function applyLanguage(language, persist = false) {
   document.querySelector("[data-contact-icons]")?.setAttribute("aria-label", ui.contact);
   document.querySelectorAll(".language-control > .sr-only").forEach((node) => { node.textContent = ui.language; });
   document.querySelector("[data-preferences]")?.setAttribute("aria-label", ui.preferences);
-  document.querySelectorAll("[data-credit]").forEach((node) => { node.textContent = ui.credit; });
-  document.querySelectorAll("[data-credit-end]").forEach((node) => { node.textContent = ui.creditEnd ? ` ${ui.creditEnd}` : ""; });
   document.querySelectorAll("[data-theme-toggle]").forEach((node) => { node.setAttribute("aria-label", ui.appearance); });
   const skip = document.querySelector(".skip-link");
   if (skip) skip.textContent = ui.skip;

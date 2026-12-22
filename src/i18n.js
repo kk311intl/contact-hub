@@ -1,6 +1,6 @@
 export const UI = {
   "zh-TW": {
-    statistics: "訪問統計", statisticsUnavailable: "暫時無法取得訪客數", contact: "聯絡方式", websites: "網站", pending: "準備中", skip: "跳至主要內容", notFound: "找不到頁面", back: "返回首頁", language: "語言", appearance: "外觀", preferences: "網站外觀", credit: "由 ", creditEnd: "製作", visitor: "第 {n} 位來訪者", copySuccess: "已複製帳戶", copyFailure: "無法複製，請手動複製：",
+    statistics: "訪問統計", statisticsUnavailable: "暫時無法取得訪客數", contact: "聯絡方式", websites: "網站", pending: "準備中", skip: "跳至主要內容", notFound: "找不到頁面", back: "返回首頁", language: "語言", appearance: "外觀", preferences: "網站外觀", visitor: "第 {n} 位來訪者", copySuccess: "已複製帳戶", copyFailure: "無法複製，請手動複製：",
     admin: {
       appearance: "外觀", appearanceHelp: "設定訪客頁的背景壁紙與玻璃效果，按「儲存變更」後套用。", wallpaper: "背景壁紙", wallpaperHelp: "可選預設漸層或上傳照片（JPG、PNG、WebP），照片會在瀏覽器內縮小成 1 MiB 以下的 JPG。照片不含在設定備份中；上傳後 7 天內未儲存會自動清除。", uploadWallpaper: "上傳照片", wallpaperUploaded: "已上傳，按儲存後套用", wallpaperFailed: "壁紙上傳失敗", wallpaperTooLarge: "照片壓縮後仍超過 1 MiB", wallpapers: { none: "無", dusk: "暮色", ocean: "海洋", forest: "森林", sunset: "夕陽", photo: "上傳的照片" }, glass: "玻璃效果", glassHelp: "磨砂使用 CSS 模糊；液態另以 WebGL 畫出邊緣折射與高光，不支援 WebGL 或偏好減少動態效果時自動改為磨砂。搭配背景壁紙最明顯。", glassStyles: { off: "關閉", frost: "磨砂", liquid: "液態" },
       visibilityHelpTitle: "顯示狀態說明", autoRedirectSummary: "在支援的 App 中，倒數後開啟對應聯絡連結。", autoRedirectHelpTitle: "支援 App 與跳轉說明",
@@ -40,7 +40,7 @@ export const UI = {
     icons: { wechat: "微信", weibo: "微博", globe: "網站", link: "連結", home: "首頁", blog: "文章", rss: "RSS", code: "程式碼", book: "書籍", briefcase: "工作", store: "商店", chain: "鏈上", email: "郵件", phone: "電話", message: "訊息", calendar: "日曆", map: "地圖", camera: "相機", cloud: "雲端" }
   },
   en: {
-    statistics: "Visit statistics", statisticsUnavailable: "Visitor count is temporarily unavailable", contact: "Contact", websites: "Websites", pending: "Coming soon", skip: "Skip to content", notFound: "Page not found", back: "Back home", language: "Language", appearance: "Appearance", preferences: "Site appearance", credit: "Powered by ", creditEnd: "", visitor: "Visitor #{n}", copySuccess: "Account copied", copyFailure: "Could not copy. Please copy manually: ",
+    statistics: "Visit statistics", statisticsUnavailable: "Visitor count is temporarily unavailable", contact: "Contact", websites: "Websites", pending: "Coming soon", skip: "Skip to content", notFound: "Page not found", back: "Back home", language: "Language", appearance: "Appearance", preferences: "Site appearance", visitor: "Visitor #{n}", copySuccess: "Account copied", copyFailure: "Could not copy. Please copy manually: ",
     admin: {
       appearance: "Appearance", appearanceHelp: "Choose the public page wallpaper and glass effect. Changes apply after Save changes.", wallpaper: "Wallpaper", wallpaperHelp: "Pick a preset gradient or upload a photo (JPG, PNG, WebP); the browser shrinks it to a JPG under 1 MiB. Photos are not included in settings backups, and an upload that is not saved within 7 days is removed.", uploadWallpaper: "Upload photo", wallpaperUploaded: "Uploaded. Save to apply", wallpaperFailed: "Wallpaper upload failed", wallpaperTooLarge: "The photo is still over 1 MiB after compression", wallpapers: { none: "None", dusk: "Dusk", ocean: "Ocean", forest: "Forest", sunset: "Sunset", photo: "Uploaded photo" }, glass: "Glass effect", glassHelp: "Frosted uses CSS blur. Liquid also draws edge refraction and highlights with WebGL, and falls back to frosted without WebGL or when reduced motion is preferred. Most visible with a wallpaper.", glassStyles: { off: "Off", frost: "Frosted", liquid: "Liquid" },
       visibilityHelpTitle: "About visibility", autoRedirectSummary: "Open the matching contact link after a countdown in supported apps.", autoRedirectHelpTitle: "Supported apps and redirect details",
@@ -80,7 +80,7 @@ export const UI = {
     icons: { wechat: "WeChat", weibo: "Weibo", globe: "Website", link: "Link", home: "Home", blog: "Article", rss: "RSS", code: "Code", book: "Book", briefcase: "Work", store: "Store", chain: "On-chain", email: "Email", phone: "Phone", message: "Message", calendar: "Calendar", map: "Map", camera: "Camera", cloud: "Cloud" }
   },
   ja: {
-    statistics: "アクセス統計", statisticsUnavailable: "訪問者数を取得できません", contact: "連絡先", websites: "ウェブサイト", pending: "準備中", skip: "本文へ移動", notFound: "ページが見つかりません", back: "ホームに戻る", language: "言語", appearance: "外観", preferences: "サイトの表示設定", credit: "制作：", creditEnd: "", visitor: "{n}人目の訪問者", copySuccess: "アカウントをコピーしました", copyFailure: "コピーできませんでした。手動でコピーしてください：",
+    statistics: "アクセス統計", statisticsUnavailable: "訪問者数を取得できません", contact: "連絡先", websites: "ウェブサイト", pending: "準備中", skip: "本文へ移動", notFound: "ページが見つかりません", back: "ホームに戻る", language: "言語", appearance: "外観", preferences: "サイトの表示設定", visitor: "{n}人目の訪問者", copySuccess: "アカウントをコピーしました", copyFailure: "コピーできませんでした。手動でコピーしてください：",
     admin: {
       appearance: "外観", appearanceHelp: "公開ページの壁紙とガラス効果を設定します。「変更を保存」で反映されます。", wallpaper: "壁紙", wallpaperHelp: "グラデーションを選ぶか写真（JPG・PNG・WebP）をアップロードします。写真はブラウザーで 1 MiB 以下の JPG に縮小されます。写真は設定バックアップに含まれず、7日以内に保存しないアップロードは削除されます。", uploadWallpaper: "写真をアップロード", wallpaperUploaded: "アップロードしました。保存すると反映されます", wallpaperFailed: "壁紙をアップロードできませんでした", wallpaperTooLarge: "圧縮しても写真が 1 MiB を超えています", wallpapers: { none: "なし", dusk: "夕暮れ", ocean: "海", forest: "森", sunset: "夕焼け", photo: "アップロードした写真" }, glass: "ガラス効果", glassHelp: "すりガラスは CSS のぼかしです。リキッドは WebGL で縁の屈折と光沢も描き、WebGL が使えないときや動きを減らす設定ではすりガラスになります。壁紙と組み合わせると効果がわかりやすくなります。", glassStyles: { off: "オフ", frost: "すりガラス", liquid: "リキッド" },
       visibilityHelpTitle: "表示状態について", autoRedirectSummary: "対応アプリ内で、カウントダウン後に連絡先リンクを開きます。", autoRedirectHelpTitle: "対応アプリと自動移動について",
@@ -124,7 +124,7 @@ export const UI = {
 export function uiFor(lang) { return Object.hasOwn(UI, lang) ? UI[lang] : UI.en; }
 
 // Strings the public page script needs when a visitor switches language without reloading.
-const PUBLIC_KEYS = ["statistics", "statisticsUnavailable", "contact", "websites", "pending", "skip", "language", "appearance", "preferences", "credit", "creditEnd", "visitor", "copySuccess", "copyFailure"];
+const PUBLIC_KEYS = ["statistics", "statisticsUnavailable", "contact", "websites", "pending", "skip", "language", "appearance", "preferences", "visitor", "copySuccess", "copyFailure"];
 export function publicStrings() {
   return Object.fromEntries(Object.entries(UI).map(([lang, ui]) => [lang, Object.fromEntries(PUBLIC_KEYS.map((key) => [key, ui[key]]))]));
 }
