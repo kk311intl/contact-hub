@@ -29,9 +29,7 @@ a { color:inherit }
 .preferences label { position:relative; display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--border); border-radius:50%; background:var(--control); color:var(--text); cursor:pointer; transition:background-color .2s ease }
 .preferences label:hover { background:var(--surface-hover) }
 .preferences label:has(select:focus-visible) { outline:2px solid var(--text); outline-offset:2px }
-.preferences label>span:not(.lg-lens) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
 .language-control svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; pointer-events:none }
-.language-icon { width:18px; height:18px; pointer-events:none }
 .preferences select { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:50%; opacity:0; appearance:none; font-size:16px; cursor:pointer }
 .preferences select option { background:#fff; color:#111 }
 .theme-toggle { display:flex; align-items:center; gap:6px; min-height:36px; padding:0 9px; border:1px solid var(--border); border-radius:999px; background:var(--control); color:var(--muted); cursor:pointer }.theme-toggle>span:not(.theme-track,.lg-lens) { width:14px; font-size:.8rem; line-height:1 }.theme-track { position:relative; width:30px; height:18px; border-radius:99px; background:var(--border-strong) }.theme-track i { position:absolute; top:3px; left:3px; width:12px; height:12px; border-radius:50%; background:var(--text); transition:transform .2s ease }.theme-toggle[aria-checked="true"] .theme-track i { transform:translateX(12px) }.theme-toggle[aria-checked="false"] .sun,.theme-toggle[aria-checked="true"] .moon { color:var(--text) }

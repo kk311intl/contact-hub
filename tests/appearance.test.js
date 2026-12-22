@@ -151,9 +151,10 @@ test('child-span rules and scripts leave the liquid glass canvas (.lg-lens) alon
   const css = await readFile(new URL('../public/styles-v6.css', import.meta.url), 'utf8');
   const app = await readFile(new URL('../public/app-v3.js', import.meta.url), 'utf8');
   assert.match(css, /\.theme-toggle>span:not\(\.theme-track,\.lg-lens\) \{/);
-  assert.match(css, /\.preferences label>span:not\(\.lg-lens\) \{/);
   assert.doesNotMatch(css, /\.preferences label>span \{|\.theme-toggle>span:not\(\.theme-track\) \{/);
-  assert.match(app, /"\.preferences label:first-child > span:not\(\.lg-lens\)"/);
+  // The language label is the .sr-only span only, never the canvas inside the glass label.
+  assert.match(app, /"\.language-control > \.sr-only"/);
+  assert.doesNotMatch(app, /\.preferences label:first-child > span/);
 });
 
 test('the theme follows the system unless the visitor picked the other scheme', async () => {

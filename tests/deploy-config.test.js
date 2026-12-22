@@ -21,12 +21,11 @@ test('deployment config keeps the template and fills in the Worker, KV and langu
   assert.equal(template.kv_namespaces[0].id, 'YOUR_KV_NAMESPACE_ID', 'template is not modified');
 });
 
-test('a custom domain turns workers.dev off and the legacy flag is opt-in', () => {
+test('a custom domain turns workers.dev off and unknown variables are ignored', () => {
   const config = buildDeployConfig(template, { ...env, CUSTOM_DOMAIN: 'Example.COM', LEGACY_PUBLIC_UI: 'true' });
   assert.equal(config.workers_dev, false);
   assert.deepEqual(config.routes, [{ pattern: 'example.com', custom_domain: true }]);
-  assert.deepEqual(config.vars, { ADMIN_LANGUAGE: 'en', LEGACY_PUBLIC_UI: 'true' });
-  assert.equal(buildDeployConfig(template, { ...env, LEGACY_PUBLIC_UI: 'false' }).vars.LEGACY_PUBLIC_UI, undefined);
+  assert.deepEqual(config.vars, { ADMIN_LANGUAGE: 'en' });
 });
 
 test('deployment config rejects missing or malformed values', () => {

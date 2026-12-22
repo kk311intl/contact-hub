@@ -5,7 +5,6 @@
 //   KV_NAMESPACE_ID    required  32-character PROFILE_KV namespace ID
 //   CUSTOM_DOMAIN      optional  hostname served as a Workers custom domain; turns workers.dev off
 //   ADMIN_LANGUAGE     optional  en (default), zh-TW or ja
-//   LEGACY_PUBLIC_UI   optional  "true" keeps the legacy public page markup
 //
 // Usage: node scripts/deploy-config.mjs [output path, default .wrangler-deploy.jsonc]
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -28,7 +27,6 @@ export function buildDeployConfig(template, env) {
   delete config.$schema;
   config.name = name;
   config.vars = { ...config.vars, ADMIN_LANGUAGE: language };
-  if (String(env.LEGACY_PUBLIC_UI || '').trim() === 'true') config.vars.LEGACY_PUBLIC_UI = 'true';
   const binding = config.kv_namespaces?.find((item) => item.binding === 'PROFILE_KV') || fail('template has no PROFILE_KV binding');
   binding.id = kv;
   if (domain) {
