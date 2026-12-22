@@ -168,6 +168,7 @@ test("analytics routes require current admin authentication and preserve securit
   }
   const cookie = sessionCookie(await createSession(env.SESSION_SECRET));
   const css = await worker.fetch(new Request("https://example.com/admin/analytics.css", { headers: { Cookie: cookie } }), env);
+  assert.match(await css.clone().text(), /\.stats-grid \.form-card\{align-content:start\}/);
   assert.equal(css.status, 200);
   assert.match(css.headers.get("Cache-Control"), /no-store/);
   assert.match(css.headers.get("Content-Security-Policy"), /default-src 'self'/);
