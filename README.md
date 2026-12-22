@@ -6,7 +6,7 @@
 
 > AI 無代碼部署提示詞：請閱讀此 repository 的 README、`package.json`、`wrangler.example.jsonc` 和實際程式，陪我在自己的 Cloudflare 帳戶部署這個 Contact Hub。請先確認我有 Node.js 及 Cloudflare Workers 帳戶，再依本版的 Worker、KV、SQLite Durable Object、靜態資產、登入保護的分類統計與兩個 Secret 的設定完成安裝、設定、測試、部署及網址驗證。只詢問真正缺少的值；後台語言由我選 `zh-TW`、`ja` 或 `en`，訪客頁仍可自行切換三語。登入 Cloudflare、授權、輸入密碼／Secret 和涉及帳戶的實體操作必須由我本人完成；不要把 Secret 顯示在對話、命令列輸出或 Git。先檢查 Worker 名稱與資源是否已存在，未經我確認不得覆寫既有部署。不要改寫架構；每步只報告已實際驗證的結果，失敗時協助排錯，不要宣稱未驗證的部署已完成。
 
-這是一個可部署到 Cloudflare Workers 的個人聯絡頁，附密碼登入後台、可編輯的網站與聯絡連結、頭像及訪客計數。需要 Node.js 22.13 以上、npm 和 Cloudflare Workers 帳戶；使用 Workers、KV、SQLite Durable Object，可用於免費方案，但仍受 Cloudflare 額度限制。
+這是一個可部署到 Cloudflare Workers 的個人聯絡頁，附密碼登入後台、可編輯的網站與聯絡連結、頭像及訪客計數。需要 Node.js 22.19 以上、npm 和 Cloudflare Workers 帳戶；使用 Workers、KV、SQLite Durable Object，可用於免費方案，但仍受 Cloudflare 額度限制。
 
 [線上示範](https://kk311.me/)：作者實際使用的首頁，含個人客製化，與預設部署可能略有不同。
 
@@ -44,7 +44,7 @@ App 內自動跳轉可在「網站設定」開啟，預設關閉，倒數 1–10
 
 > AI によるコード不要のデプロイ用プロンプト：この repository の README、`package.json`、`wrangler.example.jsonc` と実際のコードを読んで、私自身の Cloudflare アカウントに Contact Hub を導入する手順を案内してください。Node.js と Workers アカウントを確認し、この版で使う Worker、KV、SQLite Durable Object、静的アセット、ログイン保護されたアクセス統計、二つの Secret に合わせてインストール・設定・テスト・デプロイ・URL 確認を進めてください。本当に不足する値だけ質問してください。管理画面の言語は私が `zh-TW`、`ja`、`en` から選び、訪問者は三言語を切り替えられます。Cloudflare へのログイン、認可、パスワードや Secret の入力、本人確認などはアカウント所有者が行います。Secret を会話、端末出力、Git に載せないでください。既存の Worker やリソースを確認し、私の了承なく上書きしないでください。構成を勝手に変えず、実際に確認した作業だけを完了と報告し、問題があれば原因を調べてください。
 
-Contact Hub は Cloudflare Workers で動く個人用リンク・連絡先ページです。パスワードで入る管理画面、編集可能なリンク・画像、訪問者カウンターがあります。Node.js 22.13 以上、npm、Cloudflare Workers アカウントが必要です。Workers、KV、SQLite Durable Object を使い、無料プランでも利用できますが、無料枠の制限は適用されます。
+Contact Hub は Cloudflare Workers で動く個人用リンク・連絡先ページです。パスワードで入る管理画面、編集可能なリンク・画像、訪問者カウンターがあります。Node.js 22.19 以上、npm、Cloudflare Workers アカウントが必要です。Workers、KV、SQLite Durable Object を使い、無料プランでも利用できますが、無料枠の制限は適用されます。
 
 [デモを見る](https://kk311.me/)：作者が実際に使っているサイトです。個人向けに調整しているため、初期設定とは一部異なります。
 
@@ -82,7 +82,7 @@ Contact Hub は Cloudflare Workers で動く個人用リンク・連絡先ペー
 
 > No-code deployment prompt for an AI coding agent: Read this repository's README, `package.json`, `wrangler.example.jsonc`, and the actual code, then guide me through deploying Contact Hub to my own Cloudflare account. Check that I have Node.js and a Workers account. Use this version's Worker, KV, SQLite Durable Object, static assets, sign-in-protected visit statistics, and two required secrets to install, configure, test, deploy, troubleshoot, and verify the URL. Ask only for missing values. Let me choose `zh-TW`, `ja`, or `en` as the fixed admin language; visitors must still be able to switch among all three. I, the account holder, must perform sign-in, authorization, secret entry, and any identity or physical-account steps. Never reveal secrets in chat, terminal output, or Git. Check for existing Worker names and resources before deployment; do not overwrite anything without my approval. Do not redesign the project, and report only steps you have actually verified.
 
-Contact Hub is a personal links and contact page for Cloudflare Workers, with a password-protected editor, editable avatar and links, and a visitor counter. You need Node.js 22.13+, npm, and a Cloudflare Workers account. It uses Workers, KV, and a SQLite-backed Durable Object. It can run on the Free plan, subject to Cloudflare's limits.
+Contact Hub is a personal links and contact page for Cloudflare Workers, with a password-protected editor, editable avatar and links, and a visitor counter. You need Node.js 22.19+, npm, and a Cloudflare Workers account. It uses Workers, KV, and a SQLite-backed Durable Object. It can run on the Free plan, subject to Cloudflare's limits.
 
 [Live demo](https://kk311.me/): the author's own site, with personal customizations that may differ from a default deployment.
 
