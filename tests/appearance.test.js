@@ -152,9 +152,9 @@ test('child-span rules and scripts leave the liquid glass canvas (.lg-lens) alon
   const app = await readFile(new URL('../public/app-v3.js', import.meta.url), 'utf8');
   assert.match(css, /\.theme-toggle>span:not\(\.theme-track,\.lg-lens\) \{/);
   assert.doesNotMatch(css, /\.preferences label>span \{|\.theme-toggle>span:not\(\.theme-track\) \{/);
-  // The language label is the .sr-only span only, never the canvas inside the glass label.
-  assert.match(app, /"\.language-control > \.sr-only"/);
-  assert.doesNotMatch(app, /\.preferences label:first-child > span/);
+  // The glass goes on the round button only; the language menu next to it keeps its own CSS frost.
+  assert.match(app, /const GLASS = "[^"]*\.language-button"/);
+  assert.doesNotMatch(app + css, /\.preferences (label|select)/);
 });
 
 test('the theme follows the system unless the visitor picked the other scheme', async () => {

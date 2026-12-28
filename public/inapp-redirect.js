@@ -87,7 +87,7 @@ export function startRedirect(config, browser = window) {
   document.addEventListener("visibilitychange", () => {
     if (!stopped) notice.dataset.redirectState = document.visibilityState === "hidden" ? "paused" : "running";
   });
-  document.querySelectorAll("[data-language]").forEach((select) => select.addEventListener("change", () => { if (!stopped) update(); }));
+  document.querySelectorAll("[data-language]").forEach((item) => item.addEventListener("click", () => { if (!stopped) update(); }));
   document.querySelectorAll("[data-link-id], [data-admin-entry]").forEach((link) => link.addEventListener("click", () => { if (!stopped) cancel(); }));
   const timer = browser.setInterval(() => {
     if (stopped || document.visibilityState === "hidden") return;

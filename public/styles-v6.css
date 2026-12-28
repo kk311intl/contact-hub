@@ -25,13 +25,22 @@ a { color:inherit }
 .skip-link:focus { top:16px }
 .topbar { display:flex; justify-content:flex-end; width:min(100% - 40px,1080px); margin:0 auto; padding-top:22px }
 .preferences { display:flex; gap:8px }
-/* 語言：只顯示地球圖標的圓形按鈕；原生 <select> 透明鋪滿整顆按鈕，點擊、鍵盤與螢幕閱讀器都照舊。 */
-.preferences label { position:relative; display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--border); border-radius:50%; background:var(--control); color:var(--text); cursor:pointer; transition:background-color .2s ease }
-.preferences label:hover { background:var(--surface-hover) }
-.preferences label:has(select:focus-visible) { outline:2px solid var(--text); outline-offset:2px }
+/* 語言：地球圖標按鈕加自製選單；選單從按鈕左緣展開，寬度與電腦版整組按鈕相同，底色較實，蓋在頁面內容上仍可讀。 */
+.preferences { position:relative; z-index:20 }
+.language-button { position:relative; display:grid; place-items:center; width:36px; height:36px; padding:0; border:1px solid var(--border); border-radius:50%; background:var(--control); color:var(--text); cursor:pointer; transition:background-color .2s ease }
+.language-button:hover { background:var(--surface-hover) }
 .language-control svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; pointer-events:none }
-.preferences select { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:50%; opacity:0; appearance:none; font-size:16px; cursor:pointer }
-.preferences select option { background:#fff; color:#111 }
+.language-menu { position:absolute; top:calc(100% + 8px); left:0; width:134px; display:grid; gap:2px; padding:5px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); box-shadow:0 12px 32px rgba(0,0,0,.2); transform-origin:18px 0; animation:language-menu .16s cubic-bezier(.3,.7,.4,1) }
+.language-menu[hidden] { display:none }
+.language-menu button { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:38px; padding:0 10px; border:0; border-radius:11px; background:transparent; color:inherit; font-size:.875rem; text-align:start; cursor:pointer }
+.language-menu button:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--text) 10%,transparent) }
+.language-menu button:focus-visible { outline-width:2px; outline-offset:-2px }
+.language-menu button[aria-checked="true"] { font-weight:600 }
+.language-menu svg { flex:none; width:16px; height:16px; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
+.language-menu button[aria-checked="false"] svg { visibility:hidden }
+@keyframes language-menu { from { opacity:0; transform:translateY(-4px) scale(.97) } }
+@media (pointer:coarse) { .language-menu button { min-height:44px } }
+@media (prefers-reduced-motion:reduce) { .language-menu { animation:none } }
 .theme-toggle { display:flex; align-items:center; gap:6px; min-height:36px; padding:0 9px; border:1px solid var(--border); border-radius:999px; background:var(--control); color:var(--muted); cursor:pointer }.theme-toggle>span:not(.theme-track,.lg-lens) { width:14px; font-size:.8rem; line-height:1 }.theme-track { position:relative; width:30px; height:18px; border-radius:99px; background:var(--border-strong) }.theme-track i { position:absolute; top:3px; left:3px; width:12px; height:12px; border-radius:50%; background:var(--text); transition:transform .2s ease }.theme-toggle[aria-checked="true"] .theme-track i { transform:translateX(12px) }.theme-toggle[aria-checked="false"] .sun,.theme-toggle[aria-checked="true"] .moon { color:var(--text) }
 .theme-toggle .sun,.theme-toggle .moon { display:grid; place-items:center }
 .contact-shell { width:min(100% - 40px,600px); margin:clamp(52px,8vh,86px) auto 100px }
@@ -167,11 +176,13 @@ fieldset { min-width:0; margin:0; padding:20px 0 0; border:0; border-top:1px sol
 .public-page:not([data-glass="off"]) { --glass-fill:color-mix(in srgb,var(--surface) 46%,transparent); --glass-hover:color-mix(in srgb,var(--surface) 64%,transparent); --glass-blur:blur(18px) saturate(170%); --glass-rim:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.1) }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .public-page:not([data-glass="off"]) { --glass-fill:color-mix(in srgb,var(--surface) 36%,transparent); --glass-hover:color-mix(in srgb,var(--surface) 52%,transparent); --glass-rim:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05) } }
 :root[data-theme="dark"] .public-page:not([data-glass="off"]) { --glass-fill:color-mix(in srgb,var(--surface) 36%,transparent); --glass-hover:color-mix(in srgb,var(--surface) 52%,transparent); --glass-rim:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05) }
-.public-page:not([data-glass="off"]) :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.preferences label) { background-color:var(--glass-fill); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:var(--glass-rim) }
+.public-page:not([data-glass="off"]) :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.language-button) { background-color:var(--glass-fill); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:var(--glass-rim) }
 .public-page:not([data-glass="off"]) .site-card:hover,.public-page:not([data-glass="off"]) .contact-icon-button:not(.disabled):hover { background-color:var(--glass-hover); box-shadow:var(--glass-rim),var(--shadow) }
 .public-page:not([data-glass="off"]) .site-card.disabled { background-color:color-mix(in srgb,var(--surface) 24%,transparent); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:none }
 .public-page:not([data-glass="off"]) .link-icon { background:color-mix(in srgb,var(--control) 70%,transparent) }
-@media (prefers-reduced-transparency:reduce) { .public-page:not([data-glass="off"]) :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.preferences label,.site-card.disabled) { background-color:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none } }
+.public-page:not([data-glass="off"]) .language-menu { border-color:transparent; background:color-mix(in srgb,var(--surface) 68%,transparent); -webkit-backdrop-filter:blur(24px) saturate(170%); backdrop-filter:blur(24px) saturate(170%); box-shadow:inset 0 0 0 1px var(--border),inset 0 1px 0 rgba(255,255,255,.18),0 12px 32px rgba(0,0,0,.24) }
+@media (prefers-reduced-transparency:reduce) { .public-page:not([data-glass="off"]) .language-menu { background:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none } }
+@media (prefers-reduced-transparency:reduce) { .public-page:not([data-glass="off"]) :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.language-button,.site-card.disabled) { background-color:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none } }
 
 /* 液態玻璃：薄底色、1px 邊線、上緣高光與柔和陰影。
    模糊：引擎的磨砂＝backdrop-filter × --lg-gl-frost。CSS 用 12px，讓沒有 WebGL2、偏好減少動態效果的訪客仍有可讀的磨砂；
@@ -180,16 +191,15 @@ fieldset { min-width:0; margin:0; padding:20px 0 0; border:0; border-top:1px sol
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .public-page[data-glass="liquid"] { --glass-fill:rgba(24,24,28,.22); --glass-hover:rgba(24,24,28,.32); --glass-blur:blur(12px) saturate(150%) brightness(.7); --lg-rim-line:rgba(255,255,255,.13); --lg-hi:rgba(255,255,255,.16); --lg-drop:0 10px 36px rgba(0,0,0,.38); --glass-text-shadow:0 1px 2px rgba(0,0,0,.38) } }
 :root[data-theme="dark"] .public-page[data-glass="liquid"] { --glass-fill:rgba(24,24,28,.22); --glass-hover:rgba(24,24,28,.32); --glass-blur:blur(12px) saturate(150%) brightness(.7); --lg-rim-line:rgba(255,255,255,.13); --lg-hi:rgba(255,255,255,.16); --lg-drop:0 10px 36px rgba(0,0,0,.38); --glass-text-shadow:0 1px 2px rgba(0,0,0,.38) }
 .public-page[data-glass="liquid"] { --glass-rim:inset 0 0 0 1px var(--lg-rim-line),inset 0 1px 0 var(--lg-hi),var(--lg-drop) }
-.public-page[data-glass="liquid"] :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.preferences label) { border-color:transparent; text-shadow:var(--glass-text-shadow) }
+.public-page[data-glass="liquid"] :is(.site-card,.status,.contact-icon-button:not(.disabled),.theme-toggle,.language-button) { border-color:transparent; text-shadow:var(--glass-text-shadow) }
 .public-page[data-glass="liquid"] .site-card:hover,.public-page[data-glass="liquid"] .contact-icon-button:not(.disabled):hover { box-shadow:var(--glass-rim) }
 /* 停用的卡片：同一種玻璃，只是不帶陰影、內容變淡（樣式見 .site-card.disabled）。 */
 .public-page[data-glass="liquid"] .site-card.disabled { background-color:var(--glass-fill); border-color:transparent; -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:inset 0 0 0 1px var(--lg-rim-line),inset 0 1px 0 var(--lg-hi) }
-/* 語言按鈕：<select> 放不進畫布，玻璃畫在外層 label（外層包一層玻璃）。 */
 /* 按壓回饋：按鈕按下縮到 .96，寬卡片縮 .98 免得變形太多。 */
-.public-page:not([data-glass="off"]) :is(.contact-icon-button:not(.disabled),.theme-toggle,.preferences label) { transition:transform .15s cubic-bezier(.3,.7,.4,1),background-color .2s ease,box-shadow .2s ease }
-.public-page:not([data-glass="off"]) :is(.contact-icon-button:not(.disabled),.theme-toggle):active,.public-page:not([data-glass="off"]) .preferences label:active { transform:scale(.96) }
+.public-page:not([data-glass="off"]) :is(.contact-icon-button:not(.disabled),.theme-toggle,.language-button) { transition:transform .15s cubic-bezier(.3,.7,.4,1),background-color .2s ease,box-shadow .2s ease }
+.public-page:not([data-glass="off"]) :is(.contact-icon-button:not(.disabled),.theme-toggle):active,.public-page:not([data-glass="off"]) .language-button:active { transform:scale(.96) }
 .public-page:not([data-glass="off"]) .site-card:not(.disabled):active { transform:scale(.98) }
-@media (prefers-reduced-motion:reduce) { .public-page:not([data-glass="off"]) :is(.contact-icon-button,.theme-toggle,.preferences label,.site-card):active { transform:none } }
+@media (prefers-reduced-motion:reduce) { .public-page:not([data-glass="off"]) :is(.contact-icon-button,.theme-toggle,.language-button,.site-card):active { transform:none } }
 /* glass.js 的畫布：第一幀畫好後元件才標上 data-lg，這時才關掉元件原本的 backdrop-filter。 */
 .public-page { --lg-gl-rim:.6; --lg-gl-shine:.5; --lg-gl-disp:.18; --lg-gl-shade:.12; --lg-gl-frost:.08; --lg-gl-bezel:28; --lg-gl-depth:1.45 }
 .public-page[data-glass="liquid"] { --lg-gl-frost:.00667 }

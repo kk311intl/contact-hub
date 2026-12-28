@@ -39,10 +39,7 @@ document.querySelectorAll("[data-theme-toggle]").forEach((button) => button.addE
   applyTheme(next === system ? "auto" : next, true);
 }));
 colorScheme.addEventListener("change", () => applyTheme("auto", currentTheme !== "auto"));
-document.querySelectorAll("[data-language]").forEach((select) => {
-  select.value = currentLanguage;
-  select.addEventListener("change", () => applyLanguage(select.value, true));
-});
+document.querySelectorAll("[data-language-control]").forEach(setupLanguageMenu);
 applyLanguage(currentLanguage, currentLanguage === storedLanguage);
 
 let copyToastTimer;
@@ -67,7 +64,7 @@ visitors?.addEventListener("toggle", () => { if (!visitors.open) visitors.datase
 visitors?.addEventListener("mouseleave", () => { delete visitors.dataset.suppressHover; });
 
 // Liquid glass: glass.js (WebGL) adds refraction; without it the CSS frosted glass stays.
-const GLASS = ".site-card, .status, .contact-icon-button:not(.disabled), .theme-toggle, .preferences label";
+const GLASS = ".site-card, .status, .contact-icon-button:not(.disabled), .theme-toggle, .language-button";
 function paintGlass() {
   if (document.body?.dataset.glass !== "liquid") return;
   const engine = globalThis.LiquidGlassGL;
@@ -82,6 +79,40 @@ document.fonts?.ready.then(paintGlass);
 document.querySelector("[data-avatar]")?.addEventListener("error", (event) => {
   event.currentTarget.hidden = true;
 });
+
+// Menu button: arrow keys, Home and End move, Escape closes, and Tab or a click elsewhere leaves it.
+function setupLanguageMenu(control) {
+  const toggle = control.querySelector("[data-language-toggle]");
+  const menu = control.querySelector(".language-menu");
+  const items = [...menu.querySelectorAll("[data-language]")];
+  const close = (refocus = false) => {
+    menu.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    if (refocus) toggle.focus();
+  };
+  const open = () => {
+    menu.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    (items.find((item) => item.getAttribute("aria-checked") === "true") || items[0]).focus();
+  };
+  toggle.addEventListener("click", () => menu.hidden ? open() : close());
+  toggle.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    open();
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") return close(true);
+    const index = items.indexOf(document.activeElement);
+    const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 }[event.key];
+    if (next === undefined && event.key !== "Escape") return;
+    event.preventDefault();
+    if (event.key === "Escape") close(true);
+    else items[(next + items.length) % items.length].focus();
+  });
+  items.forEach((item) => item.addEventListener("click", () => { applyLanguage(item.dataset.language, true); close(true); }));
+  document.addEventListener("pointerdown", (event) => { if (!menu.hidden && !control.contains(event.target)) close(); });
+}
 
 function detectBrowserLanguage() {
   for (const raw of navigator.languages?.length ? navigator.languages : [navigator.language]) {
@@ -110,7 +141,8 @@ function applyLanguage(language, persist = false) {
   if (persist) writePreference("contact-language", lang);
   const ui = translations[lang];
   if (!ui) return;
-  document.querySelectorAll("[data-language]").forEach((select) => { select.value = lang; select.setAttribute("aria-label", ui.language); });
+  document.querySelectorAll("[data-language]").forEach((item) => item.setAttribute("aria-checked", String(item.dataset.language === lang)));
+  document.querySelectorAll("[data-language-toggle], .language-menu").forEach((node) => node.setAttribute("aria-label", ui.language));
   if (!config) return;
   const visitor = document.querySelector("[data-visitors]");
   if (visitor) {
@@ -123,7 +155,6 @@ function applyLanguage(language, persist = false) {
   const websitesTitle = document.querySelector("[data-websites-title]");
   if (websitesTitle) websitesTitle.textContent = ui.websites;
   document.querySelector("[data-contact-icons]")?.setAttribute("aria-label", ui.contact);
-  document.querySelectorAll(".language-control > .sr-only").forEach((node) => { node.textContent = ui.language; });
   document.querySelector("[data-preferences]")?.setAttribute("aria-label", ui.preferences);
   document.querySelectorAll("[data-theme-toggle]").forEach((node) => { node.setAttribute("aria-label", ui.appearance); });
   const skip = document.querySelector(".skip-link");

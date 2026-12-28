@@ -90,8 +90,10 @@ test("renders the current year, shared profile name, and optional footer link", 
 test("the public page uses one language switcher and keeps Powered by in every language", () => {
   const config = normalizeConfig(DEFAULT_CONFIG);
   const ja = renderHome(config, "ja", "https://example.com", 123);
-  assert.match(ja, /<label class="language-control">/);
-  assert.match(ja, /<option value="en">English<\/option>/);
+  assert.match(ja, /<button class="language-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu" aria-label="言語"/);
+  assert.match(ja, /aria-checked="true" tabindex="-1" lang="ja" data-language="ja"><span>日本語<\/span>/);
+  assert.equal(ja.match(/role="menuitemradio"/g).length, 3);
+  assert.equal(ja.match(/role="menuitemradio" aria-checked="true"/g).length, 1);
   assert.match(ja, /aria-label="外観" data-theme-toggle/);
   assert.match(ja, /<header class="topbar" aria-label="サイトの表示設定" data-preferences>/);
   assert.match(ja, /<span class="footer-credit">Powered by <strong data-footer-name>/);
